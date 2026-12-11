@@ -116,6 +116,13 @@ public final class Jugador implements FixedStep {
         aplicarCamara();
     }
 
+    /**
+     * @return centro del cuerpo del jugador
+     */
+    public Vec3 posicion() {
+        return posicion;
+    }
+
     private void aplicarCamara() {
         Vec3 ojo = posicion.add(new Vec3(0f, ALTURA_OJOS, 0f));
         Vec3 direccion = new Vec3(

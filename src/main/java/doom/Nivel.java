@@ -9,6 +9,9 @@ import mandarina.math.Mat4;
 import mandarina.math.Vec3;
 import mandarina.render.MeshRenderer;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Nivel unico del juego, definido como un grid de texto.
  *
@@ -49,6 +52,13 @@ public final class Nivel {
     private static final Vec3 COLOR_TECHO = new Vec3(0.22f, 0.22f, 0.26f);
     private static final Aabb CUBO = Aabb.fromCenter(Vec3.ZERO, new Vec3(0.5f, 0.5f, 0.5f));
 
+    /** Celdas donde aparecen los enemigos (columna, fila). */
+    private static final int[][] CELDAS_ENEMIGOS = {
+            {3, 9}, {8, 4}, {11, 5}, {12, 10}
+    };
+
+    private final List<Vec3> aparicionesEnemigos = new ArrayList<>();
+
     /**
      * Construye el nivel en el mundo y devuelve la posicion de aparicion.
      *
@@ -83,7 +93,22 @@ public final class Nivel {
             }
         }
 
+        aparicionesEnemigos.clear();
+        for (int i = 0; i < CELDAS_ENEMIGOS.length; i++) {
+            int columna = CELDAS_ENEMIGOS[i][0];
+            int fila = CELDAS_ENEMIGOS[i][1];
+            aparicionesEnemigos.add(new Vec3(
+                    columna + 0.5f - mediaX, 0f, fila + 0.5f - mediaZ));
+        }
+
         return aparicion;
+    }
+
+    /**
+     * @return posiciones en el suelo donde aparecen los enemigos
+     */
+    public List<Vec3> aparicionesEnemigos() {
+        return List.copyOf(aparicionesEnemigos);
     }
 
     private static void bloque(World world, Vec3 posicion, Vec3 escala, Vec3 color) {

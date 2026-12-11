@@ -9,13 +9,17 @@ import mandarina.input.Key;
 import mandarina.math.Vec3;
 import mandarina.render.Camera;
 import mandarina.render.Renderer3D;
+import mandarina.render.SpriteAnimationSystem;
+import mandarina.render.TextureData;
 import mandarina.render.WindowModule;
+
+import java.util.List;
 
 /**
  * Punto de entrada del juego.
  *
- * <p>Monta ventana, entrada, colision, nivel y jugador. Sobre esta base se
- * agregan despues las armas, los enemigos y las oleadas.</p>
+ * <p>Monta ventana, entrada, colision, nivel, jugador y enemigos. Sobre esta
+ * base se agregan despues las armas y las oleadas.</p>
  */
 public final class Main {
 
@@ -47,11 +51,20 @@ public final class Main {
                 "Doom Java Edition"));
         engine.install(new InputModule(input));
         engine.install(new CollisionModule());
+        engine.install(new SpriteAnimationSystem());
         engine.install(new Renderer3D());
         engine.install(new Controles());
 
-        Vec3 aparicion = new Nivel().construir(engine.world());
-        engine.install(new Jugador(aparicion));
+        Nivel nivel = new Nivel();
+        Vec3 aparicion = nivel.construir(engine.world());
+
+        Jugador jugador = new Jugador(aparicion);
+        engine.services().register(Jugador.class, jugador);
+        engine.install(jugador);
+        engine.install(new EnemigoSystem());
+
+        List<TextureData> bruto = Texturas.bruto();
+        Enemigos.brutos(engine.world(), nivel.aparicionesEnemigos(), bruto, 6f, 2.2f);
 
         engine.run();
     }
