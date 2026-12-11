@@ -1,0 +1,5 @@
+rootProject.name = 'doom-java-edition'
+
+// El motor vive en un repositorio aparte. Gradle sustituye las coordenadas
+// mandarina:* por los proyectos de esa carpeta, sin publicar nada.
+includeBuild('../mandarina')
