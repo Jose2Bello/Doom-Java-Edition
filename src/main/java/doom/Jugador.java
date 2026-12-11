@@ -62,7 +62,15 @@ public final class Jugador implements FixedStep {
         camara = services.require(Camera.class, "jugador");
         input = services.require(Input.class, "jugador");
         colision = services.require(CollisionWorld.class, "jugador");
+        input.setCursorCaptured(true);
         aplicarCamara();
+    }
+
+    @Override
+    public void onStop() {
+        if (input != null) {
+            input.setCursorCaptured(false);
+        }
     }
 
     @Override
