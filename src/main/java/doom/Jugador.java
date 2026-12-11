@@ -32,6 +32,10 @@ public final class Jugador implements FixedStep {
     private static final float PITCH_MAX = 1.4f;
     private static final int CAPA_MUNDO = 1;
 
+    /** Vida maxima del jugador. */
+    public static final float VIDA_MAX = 100f;
+    private static final float INVULNERABLE = 0.6f;
+
     private static final Aabb CUERPO = Aabb.fromCenter(Vec3.ZERO, new Vec3(0.3f, 0.9f, 0.3f));
     private static final MoveSettings AJUSTES = MoveSettings.builder()
             .maxSubstep(0.2f)
@@ -40,6 +44,7 @@ public final class Jugador implements FixedStep {
             .build();
 
     private Vec3 posicion;
+    private final Vec3 aparicion;
 
     private Camera camara;
     private Input input;
@@ -49,12 +54,15 @@ public final class Jugador implements FixedStep {
     private boolean enSuelo;
     private float yaw;
     private float pitch;
+    private float vida = VIDA_MAX;
+    private float invulnerable;
 
     /**
      * @param inicio centro del cuerpo al aparecer
      */
     public Jugador(Vec3 inicio) {
         this.posicion = inicio;
+        this.aparicion = inicio;
     }
 
     @Override
@@ -76,6 +84,10 @@ public final class Jugador implements FixedStep {
     @Override
     public void onFixedStep(StepContext step) {
         float dt = (float) step.deltaSeconds();
+
+        if (invulnerable > 0f) {
+            invulnerable = Math.max(0f, invulnerable - dt);
+        }
 
         yaw += input.mouseDeltaX() * SENSIBILIDAD;
         pitch = limitar(pitch - input.mouseDeltaY() * SENSIBILIDAD);
@@ -121,6 +133,43 @@ public final class Jugador implements FixedStep {
      */
     public Vec3 posicion() {
         return posicion;
+    }
+
+    /**
+     * @return vida actual del jugador
+     */
+    public float vida() {
+        return vida;
+    }
+
+    /**
+     * @return vida maxima
+     */
+    public float vidaMax() {
+        return VIDA_MAX;
+    }
+
+    /**
+     * Aplica dano al jugador si no esta en su ventana de invulnerabilidad.
+     *
+     * <p>Al llegar a cero, el jugador reaparece en el punto inicial con la vida
+     * completa.</p>
+     *
+     * @param cantidad puntos de vida a restar
+     */
+    public void recibirDano(float cantidad) {
+        if (invulnerable > 0f || cantidad <= 0f) {
+            return;
+        }
+        vida = Math.max(0f, vida - cantidad);
+        invulnerable = INVULNERABLE;
+
+        if (vida <= 0f) {
+            vida = VIDA_MAX;
+            posicion = aparicion;
+            velocidadY = 0f;
+            aplicarCamara();
+        }
     }
 
     private void aplicarCamara() {

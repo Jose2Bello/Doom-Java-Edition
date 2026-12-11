@@ -11,6 +11,9 @@ import mandarina.render.Camera;
 import mandarina.render.Renderer3D;
 import mandarina.render.SpriteAnimationSystem;
 import mandarina.render.TextureData;
+import mandarina.render.UiLayout;
+import mandarina.render.UiLayoutModule;
+import mandarina.render.UiModule;
 import mandarina.render.WindowModule;
 
 import java.util.List;
@@ -36,6 +39,7 @@ public final class Main {
 
         engine.services().register(Camera.class,
                 new Camera(new Vec3(0f, 1.6f, 0f), new Vec3(0f, 1.6f, 1f)));
+        engine.services().register(UiLayout.class, new UiLayout());
 
         InputMap input = InputMap.builder()
                 .bind("forward", Key.W, Key.UP)
@@ -52,8 +56,12 @@ public final class Main {
         engine.install(new InputModule(input));
         engine.install(new CollisionModule());
         engine.install(new SpriteAnimationSystem());
+        engine.install(new HudLayout());
+        engine.install(new UiLayoutModule());
+        engine.install(new UiModule());
         engine.install(new Renderer3D());
         engine.install(new Controles());
+        engine.install(new Hud());
 
         Nivel nivel = new Nivel();
         Vec3 aparicion = nivel.construir(engine.world());

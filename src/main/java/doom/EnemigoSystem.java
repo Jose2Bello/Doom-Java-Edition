@@ -60,8 +60,11 @@ public final class EnemigoSystem implements EntitySystem {
                     objetivo.z() - transform.position.z());
 
             float distancia = hacia.length();
-            if (distancia < 1.4f) {
+            if (distancia < 2f) {
                 enemigo.estado(Enemigo.Estado.ATACAR);
+                if (enemigo.atacar(dt)) {
+                    jugador.recibirDano(Enemigo.DANO);
+                }
                 continue;
             }
             enemigo.estado(Enemigo.Estado.PERSEGUIR);
