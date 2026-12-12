@@ -1,16 +1,35 @@
 package doom;
 
+import doom.app.Game;
+import doom.app.GameSession;
+import doom.input.GameControls;
+import doom.model.Level;
+import doom.model.Player;
+import doom.score.BinaryScoreRepository;
+import doom.score.HighScoreTable;
+import doom.score.ScoreRepository;
+import doom.systems.EnemySystem;
+import doom.systems.PlayerLookSystem;
+import doom.systems.PlayerSystem;
+import doom.systems.ProjectileSystem;
+import doom.systems.WaveSystem;
+import doom.systems.WeaponSystem;
+import doom.view.Hud;
+import doom.view.HudLayout;
+import doom.view.Menu;
+import doom.view.MenuLayout;
+import doom.view.Textures;
 import mandarina.collision.CollisionModule;
 import mandarina.core.Engine;
 import mandarina.core.EngineConfig;
+import mandarina.core.EngineLog;
+import mandarina.ecs.InterpolationSystem;
 import mandarina.input.InputMap;
 import mandarina.input.InputModule;
-import mandarina.input.Key;
 import mandarina.math.Vec3;
 import mandarina.render.Camera;
 import mandarina.render.Renderer3D;
 import mandarina.render.SpriteAnimationSystem;
-import mandarina.render.TextureData;
 import mandarina.render.UiLayout;
 import mandarina.render.UiLayoutModule;
 import mandarina.render.UiModule;
@@ -19,64 +38,76 @@ import mandarina.render.WindowModule;
 /**
  * Punto de entrada del juego.
  *
- * <p>Monta ventana, entrada, colision, nivel, jugador y enemigos. Sobre esta
- * base se agregan despues las armas y las oleadas.</p>
+ * <p>Monta ventana, entrada, colisión, nivel, jugador, enemigos, oleadas, HUD y
+ * menús. La lógica del juego vive en paquetes separados; aquí solo se hace el
+ * cableado.</p>
  */
 public final class Main {
+
+    private static final long WAVE_SEED = 20261212L;
 
     private Main() {
     }
 
     public static void main(String[] args) {
-        EngineConfig config = EngineConfig.builder()
+        EngineConfig.Builder configBuilder = EngineConfig.builder()
                 .window(1280, 720)
-                .vsync(true)
-                .build();
+                .vsync(true);
+
+        long frameLimit = Long.getLong("doom.frames", -1L);
+        if (frameLimit >= 0) {
+            configBuilder.frameLimit(frameLimit);
+        }
+        EngineConfig config = configBuilder.build();
 
         Engine engine = new Engine(config);
 
-        engine.services().register(Camera.class,
-                new Camera(new Vec3(0f, 1.6f, 0f), new Vec3(0f, 1.6f, 1f)));
-        engine.services().register(UiLayout.class, new UiLayout());
+        Level level = new Level();
+        Vec3 spawn = level.build(engine.world());
+        Player player = new Player(spawn);
+        GameSession session = new GameSession();
+        BinaryScoreRepository scoreRepository = new BinaryScoreRepository();
+        HighScoreTable highScores = new HighScoreTable(scoreRepository);
 
-        InputMap input = InputMap.builder()
-                .bind("forward", Key.W, Key.UP)
-                .bind("back", Key.S, Key.DOWN)
-                .bind("left", Key.A, Key.LEFT)
-                .bind("right", Key.D, Key.RIGHT)
-                .bind("jump", Key.SPACE)
-                .bind("quit", Key.ESCAPE, Key.Q)
-                .build();
+        engine.services().register(Camera.class, new Camera(
+                new Vec3(spawn.x(), spawn.y() + 0.7f, spawn.z()),
+                new Vec3(spawn.x(), spawn.y() + 0.7f, spawn.z() + 1f)));
+        engine.services().register(UiLayout.class, new UiLayout());
+        engine.services().register(Level.class, level);
+        engine.services().register(Player.class, player);
+        engine.services().register(GameSession.class, session);
+        engine.services().register(ScoreRepository.class, scoreRepository);
+        engine.services().register(HighScoreTable.class, highScores);
+
+        InputMap input = GameControls.inputMap();
 
         engine.install(new WindowModule(
                 config.windowWidth(), config.windowHeight(), config.vsync(),
                 "Doom Java Edition"));
         engine.install(new InputModule(input));
         engine.install(new CollisionModule());
+        engine.install(new InterpolationSystem());
         engine.install(new SpriteAnimationSystem());
+
+        engine.install(new PlayerSystem());
+        engine.install(new PlayerLookSystem());
+        engine.install(new WeaponSystem());
+        engine.install(new EnemySystem(Textures.projectile()));
+        engine.install(new ProjectileSystem());
+        engine.install(new WaveSystem(level, Textures.bruteFrames(),
+                Textures.shooterFrames(), WAVE_SEED));
+
         engine.install(new HudLayout());
+        engine.install(new MenuLayout());
         engine.install(new UiLayoutModule());
         engine.install(new UiModule());
-        engine.install(new Renderer3D());
-        engine.install(new Controles());
+
+        engine.install(new Game());
         engine.install(new Hud());
+        engine.install(new Menu());
+        engine.install(new Renderer3D());
 
-        Nivel nivel = new Nivel();
-        Vec3 aparicion = nivel.construir(engine.world());
-
-        Jugador jugador = new Jugador(aparicion);
-        engine.services().register(Jugador.class, jugador);
-        engine.install(jugador);
-
-        TextureData orbe = Texturas.proyectil();
-        engine.install(new EnemigoSystem(orbe));
-        engine.install(new ProyectilSystem());
-
-        Enemigos.brutos(engine.world(), nivel.aparicionesBrutos(),
-                Texturas.bruto(), 6f, 2.2f);
-        Enemigos.tiradores(engine.world(), nivel.aparicionesTiradores(),
-                Texturas.tirador(), 5f, 1.6f);
-
+        EngineLog.info("doom", "puntuaciones en " + scoreRepository.file());
         engine.run();
     }
 }

@@ -4,7 +4,11 @@ build/
 
 # Java
 *.class
-*.jar
+
+# Datos locales del juego
+scores.dat
+scores.dat.tmp
+scores.dat.bak
 
 # IDE
 .idea/

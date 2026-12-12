@@ -1,5 +1,7 @@
 rootProject.name = 'doom-java-edition'
 
-// El motor vive en un repositorio aparte. Gradle sustituye las coordenadas
-// mandarina:* por los proyectos de esa carpeta, sin publicar nada.
-includeBuild('../mandarina')
+// Durante el desarrollo, si el motor está al lado, se usa su código fuente.
+// En un clon limpio se usan los artefactos versionados en maven/.
+if (file('../mandarina').exists()) {
+    includeBuild('../mandarina')
+}
