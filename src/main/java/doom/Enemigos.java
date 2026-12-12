@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Crea enemigos y comparte sus texturas.
  *
- * <p>Todos los brutos comparten los mismos fotogramas y la misma malla de
+ * <p>Todos los enemigos de un mismo tipo comparten los fotogramas y la malla de
  * sprite: el renderer sube la textura una sola vez.</p>
  */
 public final class Enemigos {
@@ -33,16 +33,35 @@ public final class Enemigos {
     }
 
     /**
-     * Crea un bruto en cada punto de aparicion.
+     * Crea brutos en los puntos indicados.
      *
-     * @param world   mundo destino
-     * @param puntos  posiciones en el suelo
-     * @param frames  fotogramas compartidos
-     * @param fps     velocidad de la animacion
+     * @param world     mundo destino
+     * @param puntos    posiciones en el suelo
+     * @param frames    fotogramas compartidos
+     * @param fps       velocidad de la animacion
      * @param velocidad velocidad de persecucion
      */
     public static void brutos(World world, List<Vec3> puntos,
             List<TextureData> frames, float fps, float velocidad) {
+        crear(world, puntos, frames, fps, Enemigo.bruto(velocidad));
+    }
+
+    /**
+     * Crea tiradores en los puntos indicados.
+     *
+     * @param world     mundo destino
+     * @param puntos    posiciones en el suelo
+     * @param frames    fotogramas compartidos
+     * @param fps       velocidad de la animacion
+     * @param velocidad velocidad de reposicionamiento
+     */
+    public static void tiradores(World world, List<Vec3> puntos,
+            List<TextureData> frames, float fps, float velocidad) {
+        crear(world, puntos, frames, fps, Enemigo.tirador(velocidad));
+    }
+
+    private static void crear(World world, List<Vec3> puntos, List<TextureData> frames,
+            float fps, Enemigo enemigo) {
         for (int i = 0; i < puntos.size(); i++) {
             Entity entidad = world.create();
             Vec3 centro = Enemigo.centro(puntos.get(i));
@@ -50,9 +69,9 @@ public final class Enemigos {
             world.add(entidad, new Transform(centro));
             world.add(entidad, new Sprite(frames.get(0), ANCHO, ALTO, Vec3.ONE, 1,
                     BillboardMode.FACING_CAMERA));
-            world.add(entidad, new SpriteAnimation(frames, fps, true));
+            world.add(entidad, new SpriteAnimation(frames, fps + i * 0.4f, true));
             world.add(entidad, new BoxCollider(CAJA, CAPA_ENEMIGO));
-            world.add(entidad, new Enemigo(velocidad + i * 0.1f));
+            world.add(entidad, enemigo);
         }
     }
 }

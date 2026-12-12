@@ -57,7 +57,7 @@ public final class Hud implements FreeStep {
 
         UiRect linea = layout.rect("hud.linea");
         int enemigos = world.query(Enemigo.class).size();
-        ui.text("BRUTOS " + enemigos, linea.x(), linea.y(), 1.5f, TEXT);
+        ui.text("ENEMIGOS " + enemigos, linea.x(), linea.y(), 1.5f, TEXT);
 
         ui.rect(Anchor.CENTER, -1, -10, 2, 20, TEXT);
         ui.rect(Anchor.CENTER, -10, -1, 20, 2, TEXT);

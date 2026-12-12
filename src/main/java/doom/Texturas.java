@@ -20,6 +20,9 @@ public final class Texturas {
     private static final Vec3 CUERPO = new Vec3(0.75f, 0.22f, 0.20f);
     private static final Vec3 SOMBRA = new Vec3(0.42f, 0.10f, 0.10f);
     private static final Vec3 OJO = new Vec3(1.00f, 0.92f, 0.60f);
+    private static final Vec3 TIRADOR = new Vec3(0.48f, 0.26f, 0.72f);
+    private static final Vec3 TIRADOR_SOMBRA = new Vec3(0.26f, 0.12f, 0.42f);
+    private static final Vec3 ORBE = new Vec3(1.00f, 0.62f, 0.15f);
 
     private Texturas() {
     }
@@ -53,6 +56,62 @@ public final class Texturas {
         // Piernas
         rectangulo(rgba, 9, 33, 14, 46 + paso, SOMBRA);
         rectangulo(rgba, 18, 33, 23, 46 - paso, SOMBRA);
+
+        return new TextureData(ANCHO, ALTO, rgba);
+    }
+
+    /**
+     * @return dos fotogramas de un tirador caminando
+     */
+    public static List<TextureData> tirador() {
+        List<TextureData> frames = new ArrayList<>(2);
+        frames.add(fotogramaTirador(1));
+        frames.add(fotogramaTirador(-1));
+        return List.copyOf(frames);
+    }
+
+    /**
+     * @return orbe pequeno para los proyectiles
+     */
+    public static TextureData proyectil() {
+        int lado = 16;
+        byte[] rgba = new byte[lado * lado * 4];
+        float centro = (lado - 1) * 0.5f;
+
+        for (int y = 0; y < lado; y++) {
+            for (int x = 0; x < lado; x++) {
+                float dx = (x - centro) / centro;
+                float dy = (y - centro) / centro;
+                float distancia = (float) Math.sqrt(dx * dx + dy * dy);
+                float alfa = Math.max(0f, Math.min(1f, (1f - distancia) / 0.35f));
+                if (alfa <= 0f) {
+                    continue;
+                }
+                int indice = (y * lado + x) * 4;
+                rgba[indice] = canal(ORBE.x());
+                rgba[indice + 1] = canal(ORBE.y());
+                rgba[indice + 2] = canal(ORBE.z());
+                rgba[indice + 3] = canal(alfa);
+            }
+        }
+        return new TextureData(lado, lado, rgba);
+    }
+
+    private static TextureData fotogramaTirador(int paso) {
+        byte[] rgba = new byte[ANCHO * ALTO * 4];
+
+        rectangulo(rgba, 11, 2, 21, 12, TIRADOR);
+        rectangulo(rgba, 13, 5, 15, 7, OJO);
+        rectangulo(rgba, 17, 5, 19, 7, OJO);
+
+        rectangulo(rgba, 10, 12, 22, 32, TIRADOR);
+        rectangulo(rgba, 10, 29, 22, 32, TIRADOR_SOMBRA);
+
+        rectangulo(rgba, 6, 14 + paso, 10, 28 + paso, TIRADOR);
+        rectangulo(rgba, 22, 14 - paso, 26, 28 - paso, TIRADOR);
+
+        rectangulo(rgba, 11, 32, 15, 46 + paso, TIRADOR_SOMBRA);
+        rectangulo(rgba, 17, 32, 21, 46 - paso, TIRADOR_SOMBRA);
 
         return new TextureData(ANCHO, ALTO, rgba);
     }

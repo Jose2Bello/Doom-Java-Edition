@@ -16,8 +16,6 @@ import mandarina.render.UiLayoutModule;
 import mandarina.render.UiModule;
 import mandarina.render.WindowModule;
 
-import java.util.List;
-
 /**
  * Punto de entrada del juego.
  *
@@ -69,10 +67,15 @@ public final class Main {
         Jugador jugador = new Jugador(aparicion);
         engine.services().register(Jugador.class, jugador);
         engine.install(jugador);
-        engine.install(new EnemigoSystem());
 
-        List<TextureData> bruto = Texturas.bruto();
-        Enemigos.brutos(engine.world(), nivel.aparicionesEnemigos(), bruto, 6f, 2.2f);
+        TextureData orbe = Texturas.proyectil();
+        engine.install(new EnemigoSystem(orbe));
+        engine.install(new ProyectilSystem());
+
+        Enemigos.brutos(engine.world(), nivel.aparicionesBrutos(),
+                Texturas.bruto(), 6f, 2.2f);
+        Enemigos.tiradores(engine.world(), nivel.aparicionesTiradores(),
+                Texturas.tirador(), 5f, 1.6f);
 
         engine.run();
     }
