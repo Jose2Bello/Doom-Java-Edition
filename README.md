@@ -59,6 +59,12 @@ El cursor se captura durante la partida y se libera en los menús.
 ## Reglas y puntuación
 
 - El jugador empieza con **100 de vida**.
+- La escopeta tiene un cargador de **6 cartuchos**, una reserva inicial de
+  **30 balas** y tarda **1,6 s** en recargar con `R`.
+- Al vaciar el cargador se recarga automáticamente si queda reserva. La reserva
+  también se puede aumentar recogiendo cajas de munición.
+- Al morir, algunos enemigos sueltan un **botiquín** (recupera vida) o una
+  **caja de munición** (añade balas a la reserva).
 - Cada enemigo eliminado suma puntos:
   - bruto: **100 puntos**;
   - tirador: **150 puntos**.
@@ -114,9 +120,10 @@ Detalles:
 src/main/java/doom/
   Main.java              cableado de la aplicación
   app/                   estado, sesión y máquina de estados
-  model/                 jugador, enemigos, nivel, armas y proyectiles
-  systems/               movimiento, combate, IA y oleadas
-  view/                  HUD, menús, layout y texturas procedurales
+  audio/                 efectos de sonido sintetizados
+  model/                 jugador, enemigos, nivel, armas, recogibles y proyectiles
+  systems/               movimiento, combate, IA, recogida y oleadas
+  view/                  HUD, menús, layout, texturas y vista del arma
   score/                 tabla de puntuaciones binaria
   input/                 acciones del juego
 ```
@@ -139,8 +146,9 @@ Mandarina aporta:
 - colisión AABB/OBB, raycast y movimiento;
 - entrada por acciones.
 
-El juego no depende de assets externos: las texturas de enemigos y proyectiles
-se generan por código.
+El juego incluye todos sus assets: las texturas de enemigos, proyectiles y
+recogibles se generan por código, y la escopeta usa una hoja de sprites incluida
+en `src/main/resources/weapons/shotgun/`.
 
 ## Tests
 
@@ -155,6 +163,7 @@ La suite cubre:
 - daño, invulnerabilidad y muerte del jugador;
 - vida, muerte y cooldown de enemigos;
 - composición de oleadas;
+- arma: cargador, recarga, reserva, reinicio y animación de disparo;
 - construcción de todas las pantallas de layout;
 - prueba de humo del motor: iniciar, pausar, morir y reiniciar sin ventana.
 
@@ -169,11 +178,19 @@ JAVA_TOOL_OPTIONS='-Ddoom.autostart=true -Ddoom.frames=300' ./gradlew run
 
 ## Limitaciones conocidas
 
-- Sin audio.
-- Sin pickups, combo ni segunda arma.
+- Sin combo de puntuación.
+- Sin segunda arma: solo hay escopeta.
 - IA sencilla de persecución y disparo.
-- Gráficos procedurales, sin modelos ni animaciones externas.
 - Una sola arena.
+- Sin modelos 3D: enemigos y escenario usan texturas procedurales y el arma,
+  una hoja de sprites.
+
+## Problemas conocidos
+
+- **Cierre en Wayland:** en algunas sesiones Wayland la aplicación puede fallar
+  al cerrarse dentro de `glfwTerminate`/`wl_display_disconnect`. Es un problema
+  del backend gráfico (GLFW) y no de la lógica del juego; como alternativa se
+  puede probar una sesión X11 o Windows.
 
 ## Créditos
 

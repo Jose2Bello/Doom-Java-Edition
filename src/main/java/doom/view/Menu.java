@@ -5,6 +5,7 @@ import doom.app.GameSession;
 import doom.app.GameState;
 import doom.score.HighScoreTable;
 import doom.score.ScoreEntry;
+import mandarina.core.EngineLog;
 import mandarina.core.EngineModule;
 import mandarina.core.EngineServices;
 import mandarina.core.FreeStep;
@@ -57,6 +58,7 @@ public final class Menu implements FreeStep {
     private Input input;
     private Window window;
     private GameState lastState;
+    private GameState warnedState;
 
     @Override
     public void onStart(EngineServices services) {
@@ -80,8 +82,14 @@ public final class Menu implements FreeStep {
         // un cambio de estado en el mismo frame todavia no existe, se espera al
         // siguiente en lugar de fallar.
         if (session.state() != GameState.PLAYING && layout.find("menu").isEmpty()) {
+            if (warnedState != session.state()) {
+                EngineLog.error("menu", "layout no disponible para el estado "
+                        + session.state());
+                warnedState = session.state();
+            }
             return;
         }
+        warnedState = null;
 
         switch (session.state()) {
             case MENU -> drawMainMenu();

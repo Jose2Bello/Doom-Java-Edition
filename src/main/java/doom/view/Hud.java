@@ -82,13 +82,13 @@ public final class Hud implements FreeStep {
         ui.text(String.format(Locale.ROOT, "VIDA %03d", (int) player.health()),
                 healthText.x(), healthText.y(), 1.4f, healthColor);
 
-        String municion = weapon.reloading()
+        String ammoText = weapon.reloading()
                 ? "RECARGANDO " + Math.round(weapon.reloadProgress() * 100) + "%"
                 : "MUNICION " + weapon.ammo() + "/" + weapon.capacity()
                         + "   RESERVA " + weapon.reserve();
         Vec4 ammoColor = !weapon.reloading() && weapon.ammo() == 0 && weapon.reserve() == 0
                 ? DANGER : TEXT;
-        ui.text(municion, ammo.x(), ammo.y(), 1.3f, ammoColor);
+        ui.text(ammoText, ammo.x(), ammo.y(), 1.3f, ammoColor);
 
         ui.text(String.format(Locale.ROOT, "SCORE %06d", session.score()),
                 score.x(), score.y(), 1.6f, TEXT);

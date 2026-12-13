@@ -1,33 +1,33 @@
 package doom.model;
 
 /**
- * Objeto recogible: botiquin o caja de municion.
+ * Objeto recogible: botiquín o caja de munición.
  */
 public final class Pickup {
 
     /** Tipos de recogible. */
-    public enum Tipo {
-        VIDA,
-        MUNICION
+    public enum Type {
+        HEALTH,
+        AMMO
     }
 
-    private final Tipo tipo;
-    private final float cantidad;
+    private final Type type;
+    private final float amount;
 
     /**
-     * @param tipo     que recupera
-     * @param cantidad puntos de vida o balas de reserva
+     * @param type   qué recupera
+     * @param amount puntos de vida o balas de reserva
      */
-    public Pickup(Tipo tipo, float cantidad) {
-        this.tipo = tipo;
-        this.cantidad = cantidad;
+    public Pickup(Type type, float amount) {
+        this.type = type;
+        this.amount = amount;
     }
 
-    public Tipo tipo() {
-        return tipo;
+    public Type type() {
+        return type;
     }
 
-    public float cantidad() {
-        return cantidad;
+    public float amount() {
+        return amount;
     }
 }

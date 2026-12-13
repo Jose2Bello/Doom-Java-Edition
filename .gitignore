@@ -10,6 +10,12 @@ scores.dat
 scores.dat.tmp
 scores.dat.bak
 
+# Crash logs y core dumps
+hs_err_pid*.log
+replay_pid*.log
+core
+core.*
+
 # IDE
 .idea/
 *.iml

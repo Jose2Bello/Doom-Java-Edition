@@ -2,6 +2,7 @@ package doom.systems;
 
 import doom.app.GameSession;
 import doom.app.GameState;
+import doom.model.CollisionLayers;
 import doom.model.Player;
 import mandarina.collision.Aabb;
 import mandarina.collision.CollisionWorld;
@@ -28,13 +29,12 @@ public final class PlayerSystem implements FixedStep {
     private static final float SPEED = 5.5f;
     private static final float GRAVITY = -22f;
     private static final float JUMP_IMPULSE = 7f;
-    private static final int WORLD_LAYER = 1;
 
     private static final Aabb BODY = Aabb.fromCenter(Vec3.ZERO, new Vec3(0.3f, 0.9f, 0.3f));
     private static final MoveSettings MOVE = MoveSettings.builder()
             .maxSubstep(0.2f)
             .stepHeight(0.35f)
-            .layerMask(WORLD_LAYER)
+            .layerMask(CollisionLayers.WORLD)
             .build();
 
     private Player player;
