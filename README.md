@@ -216,13 +216,6 @@ JAVA_TOOL_OPTIONS='-Ddoom.autostart=true -Ddoom.frames=300' ./gradlew run
 - Sin modelos 3D: enemigos y escenario usan texturas procedurales y el arma,
   una hoja de sprites.
 
-## Problemas conocidos
-
-- **Cierre en Wayland:** en algunas sesiones Wayland la aplicación puede fallar
-  al cerrarse dentro de `glfwTerminate`/`wl_display_disconnect`. Es un problema
-  del backend gráfico (GLFW) y no de la lógica del juego; como alternativa se
-  puede probar una sesión X11 o Windows.
-
 ## Créditos
 
 Proyecto desarrollado para la asignatura de Programación Orientada a Objetos.

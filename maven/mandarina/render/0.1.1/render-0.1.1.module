@@ -1,0 +1,252 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "mandarina",
+    "module": "render",
+    "version": "0.1.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "mandarina",
+          "module": "engine",
+          "version": {
+            "requires": "0.1.1"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-bom",
+          "version": {
+            "requires": "3.3.6"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl"
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-glfw"
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-opengl"
+        }
+      ],
+      "files": [
+        {
+          "name": "render-0.1.1.jar",
+          "url": "render-0.1.1.jar",
+          "size": 127044,
+          "sha512": "fe44f1b946ada8c80d731881508aa379d41444c6f6392109091bdc0c4d991e7a6fd2440c6fe62dd6ae7d34cb8ee158afc7a2d5419d3d24739159c7b52c90c369",
+          "sha256": "3ea3acc8f97f8f392083f55c4f8a056d80d6e1eff82a096bfb940b12d737694f",
+          "sha1": "a01e06850014d156f3fd7f07830c391a05197302",
+          "md5": "19713987acbfe83328b9af7157c34e47"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "mandarina",
+          "module": "engine",
+          "version": {
+            "requires": "0.1.1"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-bom",
+          "version": {
+            "requires": "3.3.6"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl"
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-glfw"
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-opengl"
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl",
+          "version": {
+            "requires": "3.3.6"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "lwjgl",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "natives-linux"
+            }
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-glfw",
+          "version": {
+            "requires": "3.3.6"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "lwjgl-glfw",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "natives-linux"
+            }
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-opengl",
+          "version": {
+            "requires": "3.3.6"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "lwjgl-opengl",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "natives-linux"
+            }
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl",
+          "version": {
+            "requires": "3.3.6"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "lwjgl",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "natives-windows"
+            }
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-glfw",
+          "version": {
+            "requires": "3.3.6"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "lwjgl-glfw",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "natives-windows"
+            }
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-opengl",
+          "version": {
+            "requires": "3.3.6"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "lwjgl-opengl",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "natives-windows"
+            }
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "render-0.1.1.jar",
+          "url": "render-0.1.1.jar",
+          "size": 127044,
+          "sha512": "fe44f1b946ada8c80d731881508aa379d41444c6f6392109091bdc0c4d991e7a6fd2440c6fe62dd6ae7d34cb8ee158afc7a2d5419d3d24739159c7b52c90c369",
+          "sha256": "3ea3acc8f97f8f392083f55c4f8a056d80d6e1eff82a096bfb940b12d737694f",
+          "sha1": "a01e06850014d156f3fd7f07830c391a05197302",
+          "md5": "19713987acbfe83328b9af7157c34e47"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "render-0.1.1-sources.jar",
+          "url": "render-0.1.1-sources.jar",
+          "size": 68759,
+          "sha512": "e39f9d1f3ddd744fa11cbe979d41859a1030bd8e46dd11a5b41abbfffb6e24e863f0e385afe6c60d20a932becb83dce1df17874f713719858bac89e8f82f14c1",
+          "sha256": "0d6086a581c1c117225ba44bc535e0e3173082bc0ffccb2960f08935b743199d",
+          "sha1": "5c041d77732839092bf8fbdf29d8acd4f4c2004a",
+          "md5": "b1c18bc55e17733130f7890b608c4fbf"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "render-0.1.1-javadoc.jar",
+          "url": "render-0.1.1-javadoc.jar",
+          "size": 297104,
+          "sha512": "e29ee7a035ba19ebfc90a84315ec414b7391f22a9bfc417613f5ffa1c534b97006bc630d2ca17dd91b595874a4ce8149376a687adf8f7a3fc78d2742209c084f",
+          "sha256": "6fa82b153132a33c59c304d668157c3be82e714f42c5d8ef9d25885579efc46b",
+          "sha1": "0ae978e89fb6c3a9f64d25e9526c23f4a8613305",
+          "md5": "66bccb77da303daaecfb646c5b204206"
+        }
+      ]
+    }
+  ]
+}
