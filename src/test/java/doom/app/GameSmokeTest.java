@@ -5,6 +5,7 @@ import doom.model.Enemy;
 import doom.model.EnemyFactory;
 import doom.model.Level;
 import doom.model.Player;
+import doom.model.Weapon;
 import doom.score.BinaryScoreRepository;
 import doom.score.HighScoreTable;
 import doom.score.ScoreRepository;
@@ -46,6 +47,7 @@ class GameSmokeTest {
         Level level = new Level();
         Vec3 spawn = level.build(engine.world());
         Player player = new Player(spawn);
+        Weapon weapon = new Weapon();
         GameSession session = new GameSession();
         BinaryScoreRepository scores = new BinaryScoreRepository(temp.resolve("scores.dat"));
         HighScoreTable table = new HighScoreTable(scores);
@@ -55,6 +57,7 @@ class GameSmokeTest {
                 new Vec3(spawn.x(), spawn.y() + 0.7f, spawn.z() + 1f)));
         engine.services().register(Level.class, level);
         engine.services().register(Player.class, player);
+        engine.services().register(Weapon.class, weapon);
         engine.services().register(GameSession.class, session);
         engine.services().register(ScoreRepository.class, scores);
         engine.services().register(HighScoreTable.class, table);

@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Sonidos del juego sintetizados en memoria.
  *
  * <p>No hay archivos WAV ni dependencias: cada efecto se genera como PCM de
- * 16 bits mono y se reproduce con {@link Clip}. Si la maquina no tiene salida de
+ * 16 bits mono y se reproduce con {@link Clip}. Si la máquina no tiene salida de
  * audio, el sistema se desactiva en silencio.</p>
  */
 public final class Audio {
@@ -33,7 +33,7 @@ public final class Audio {
     private static final int MAX_CLIPS = 8;
 
     private final Map<Sound, byte[]> cache = new EnumMap<>(Sound.class);
-    private final AtomicInteger activos = new AtomicInteger();
+    private final AtomicInteger activeClips = new AtomicInteger();
 
     private volatile boolean enabled = true;
 
@@ -46,17 +46,17 @@ public final class Audio {
         if (!enabled || sound == null) {
             return;
         }
-        if (activos.get() >= MAX_CLIPS) {
+        if (activeClips.get() >= MAX_CLIPS) {
             return;
         }
         try {
             byte[] wav = cache.computeIfAbsent(sound, this::synthesize);
             Clip clip = AudioSystem.getClip();
             clip.open(AudioSystem.getAudioInputStream(new ByteArrayInputStream(wav)));
-            activos.incrementAndGet();
+            activeClips.incrementAndGet();
             clip.addLineListener(event -> {
                 if (event.getType() == LineEvent.Type.STOP) {
-                    activos.decrementAndGet();
+                    activeClips.decrementAndGet();
                     clip.close();
                 }
             });
@@ -72,82 +72,82 @@ public final class Audio {
     }
 
     private byte[] synthesize(Sound sound) {
-        float desde;
-        float hasta;
-        float duracion;
-        float ruido;
+        float from;
+        float to;
+        float duration;
+        float noise;
 
         switch (sound) {
             case SHOOT -> {
-                desde = 900f;
-                hasta = 180f;
-                duracion = 0.09f;
-                ruido = 0.25f;
+                from = 900f;
+                to = 180f;
+                duration = 0.09f;
+                noise = 0.25f;
             }
             case BLAST -> {
-                desde = 220f;
-                hasta = 55f;
-                duracion = 0.28f;
-                ruido = 0.75f;
+                from = 220f;
+                to = 55f;
+                duration = 0.28f;
+                noise = 0.75f;
             }
             case HIT -> {
-                desde = 240f;
-                hasta = 120f;
-                duracion = 0.08f;
-                ruido = 0.6f;
+                from = 240f;
+                to = 120f;
+                duration = 0.08f;
+                noise = 0.6f;
             }
             case DEATH -> {
-                desde = 180f;
-                hasta = 60f;
-                duracion = 0.35f;
-                ruido = 0.7f;
+                from = 180f;
+                to = 60f;
+                duration = 0.35f;
+                noise = 0.7f;
             }
             case HURT -> {
-                desde = 320f;
-                hasta = 140f;
-                duracion = 0.18f;
-                ruido = 0.2f;
+                from = 320f;
+                to = 140f;
+                duration = 0.18f;
+                noise = 0.2f;
             }
             case RELOAD -> {
-                desde = 700f;
-                hasta = 480f;
-                duracion = 0.07f;
-                ruido = 0.1f;
+                from = 700f;
+                to = 480f;
+                duration = 0.07f;
+                noise = 0.1f;
             }
             case WAVE -> {
-                desde = 440f;
-                hasta = 760f;
-                duracion = 0.3f;
-                ruido = 0f;
+                from = 440f;
+                to = 760f;
+                duration = 0.3f;
+                noise = 0f;
             }
             case PICKUP -> {
-                desde = 660f;
-                hasta = 1100f;
-                duracion = 0.14f;
-                ruido = 0f;
+                from = 660f;
+                to = 1100f;
+                duration = 0.14f;
+                noise = 0f;
             }
             default -> {
-                desde = 440f;
-                hasta = 440f;
-                duracion = 0.1f;
-                ruido = 0f;
+                from = 440f;
+                to = 440f;
+                duration = 0.1f;
+                noise = 0f;
             }
         }
 
-        int muestras = Math.max(1, (int) (RATE * duracion));
+        int muestras = Math.max(1, (int) (RATE * duration));
         byte[] pcm = new byte[muestras * 2];
-        java.util.Random azar = new java.util.Random(1234);
+        java.util.Random random = new java.util.Random(1234);
 
         for (int i = 0; i < muestras; i++) {
             float t = i / (float) RATE;
             float progreso = i / (float) muestras;
-            float frecuencia = desde + (hasta - desde) * progreso;
+            float frecuencia = from + (to - from) * progreso;
             float tono = (float) Math.sin(2 * Math.PI * frecuencia * t);
-            float senal = tono * (1f - progreso);
-            senal += (azar.nextFloat() * 2f - 1f) * ruido * (1f - progreso) * 0.5f;
-            senal = Math.max(-1f, Math.min(1f, senal)) * 0.6f;
+            float signal = tono * (1f - progreso);
+            signal += (random.nextFloat() * 2f - 1f) * noise * (1f - progreso) * 0.5f;
+            signal = Math.max(-1f, Math.min(1f, signal)) * 0.6f;
 
-            short valor = (short) (senal * Short.MAX_VALUE);
+            short valor = (short) (signal * Short.MAX_VALUE);
             pcm[i * 2] = (byte) (valor & 0xFF);
             pcm[i * 2 + 1] = (byte) ((valor >> 8) & 0xFF);
         }
@@ -159,38 +159,38 @@ public final class Audio {
         int tamanoDatos = pcm.length;
         byte[] wav = new byte[44 + tamanoDatos];
 
-        escribirTexto(wav, 0, "RIFF");
-        escribirEntero(wav, 4, 36 + tamanoDatos);
-        escribirTexto(wav, 8, "WAVE");
-        escribirTexto(wav, 12, "fmt ");
-        escribirEntero(wav, 16, 16);
-        escribirCorto(wav, 20, 1);
-        escribirCorto(wav, 22, 1);
-        escribirEntero(wav, 24, RATE);
-        escribirEntero(wav, 28, RATE * 2);
-        escribirCorto(wav, 32, 2);
-        escribirCorto(wav, 34, 16);
-        escribirTexto(wav, 36, "data");
-        escribirEntero(wav, 40, tamanoDatos);
+        writeText(wav, 0, "RIFF");
+        writeInt(wav, 4, 36 + tamanoDatos);
+        writeText(wav, 8, "WAVE");
+        writeText(wav, 12, "fmt ");
+        writeInt(wav, 16, 16);
+        writeShort(wav, 20, 1);
+        writeShort(wav, 22, 1);
+        writeInt(wav, 24, RATE);
+        writeInt(wav, 28, RATE * 2);
+        writeShort(wav, 32, 2);
+        writeShort(wav, 34, 16);
+        writeText(wav, 36, "data");
+        writeInt(wav, 40, tamanoDatos);
         System.arraycopy(pcm, 0, wav, 44, tamanoDatos);
 
         return wav;
     }
 
-    private static void escribirTexto(byte[] destino, int posicion, String texto) {
+    private static void writeText(byte[] destino, int posicion, String texto) {
         for (int i = 0; i < texto.length(); i++) {
             destino[posicion + i] = (byte) texto.charAt(i);
         }
     }
 
-    private static void escribirEntero(byte[] destino, int posicion, int valor) {
+    private static void writeInt(byte[] destino, int posicion, int valor) {
         destino[posicion] = (byte) (valor & 0xFF);
         destino[posicion + 1] = (byte) ((valor >> 8) & 0xFF);
         destino[posicion + 2] = (byte) ((valor >> 16) & 0xFF);
         destino[posicion + 3] = (byte) ((valor >> 24) & 0xFF);
     }
 
-    private static void escribirCorto(byte[] destino, int posicion, int valor) {
+    private static void writeShort(byte[] destino, int posicion, int valor) {
         destino[posicion] = (byte) (valor & 0xFF);
         destino[posicion + 1] = (byte) ((valor >> 8) & 0xFF);
     }

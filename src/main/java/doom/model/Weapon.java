@@ -3,21 +3,22 @@ package doom.model;
 /**
  * Arma del jugador con cadencia, cargador y reserva.
  *
- * <p>El cargador limita los disparos seguidos y la reserva limita cuantas veces
- * se puede recargar. Al recargar se pasa municion de la reserva al cargador.</p>
+ * <p>El cargador limita los disparos seguidos y la reserva limita cuántas veces
+ * se puede recargar. Al recargar se pasa munición de la reserva al cargador.</p>
  */
 public final class Weapon {
 
-    private static final int CAPACIDAD = 6;
-    private static final float RECARGA = 1.6f;
-    private static final int RESERVA_INICIAL = 30;
-    private static final float ANIMACION_DISPARO = 0.45f;
+    private static final int MAGAZINE_SIZE = 6;
+    private static final float RELOAD_SECONDS = 1.6f;
+    private static final int INITIAL_RESERVE = 30;
+    private static final float FIRE_ANIMATION = 0.45f;
 
     private final float damage;
     private final float cooldown;
     private final float range;
     private final int capacity;
     private final float reloadSeconds;
+    private final int initialReserve;
     private final int maxReserve;
 
     private int ammo;
@@ -29,13 +30,13 @@ public final class Weapon {
 
     /** Crea la escopeta por defecto: 6 cartuchos, 30 de reserva y 1,6 s de recarga. */
     public Weapon() {
-        this(70f, 0.8f, 30f, CAPACIDAD, RECARGA, RESERVA_INICIAL);
+        this(70f, 0.8f, 30f, MAGAZINE_SIZE, RELOAD_SECONDS, INITIAL_RESERVE);
     }
 
     /**
-     * @param damage        dano por disparo
+     * @param damage        daño por disparo
      * @param cooldown      segundos entre disparos
-     * @param range         alcance maximo
+     * @param range         alcance máximo
      * @param capacity      balas por cargador
      * @param reloadSeconds segundos que tarda la recarga
      */
@@ -45,9 +46,9 @@ public final class Weapon {
     }
 
     /**
-     * @param damage        dano por disparo
+     * @param damage        daño por disparo
      * @param cooldown      segundos entre disparos
-     * @param range         alcance maximo
+     * @param range         alcance máximo
      * @param capacity      balas por cargador
      * @param reloadSeconds segundos que tarda la recarga
      * @param reserve       balas de reserva iniciales
@@ -60,7 +61,8 @@ public final class Weapon {
         this.capacity = Math.max(1, capacity);
         this.reloadSeconds = Math.max(0.1f, reloadSeconds);
         this.ammo = this.capacity;
-        this.reserve = Math.max(0, reserve);
+        this.initialReserve = Math.max(0, reserve);
+        this.reserve = this.initialReserve;
         this.maxReserve = Math.max(this.reserve, this.capacity * 5);
     }
 
@@ -87,12 +89,12 @@ public final class Weapon {
         return reserve;
     }
 
-    /** @return {@code true} si se esta recargando */
+    /** @return {@code true} si se está recargando */
     public boolean reloading() {
         return reloading;
     }
 
-    /** @return fraccion de recarga completada, de 0 a 1 */
+    /** @return fracción de recarga completada, de 0 a 1 */
     public float reloadProgress() {
         if (!reloading) {
             return 1f;
@@ -100,17 +102,17 @@ public final class Weapon {
         return 1f - Math.max(0f, reloadTimer) / reloadSeconds;
     }
 
-    /** @return {@code true} si esta en la animacion de disparo */
+    /** @return {@code true} si está en la animación de disparo */
     public boolean firing() {
         return fireAnim > 0f;
     }
 
-    /** @return progreso de la animacion de disparo, de 0 a 1 */
+    /** @return progreso de la animación de disparo, de 0 a 1 */
     public float fireAnimProgress() {
         if (fireAnim <= 0f) {
             return 1f;
         }
-        return 1f - fireAnim / ANIMACION_DISPARO;
+        return 1f - fireAnim / FIRE_ANIMATION;
     }
 
     /** @return {@code true} si puede disparar ahora mismo */
@@ -132,10 +134,10 @@ public final class Weapon {
             reloadTimer -= deltaSeconds;
             if (reloadTimer <= 0f) {
                 reloading = false;
-                int necesarias = capacity - ammo;
-                int disponibles = Math.min(necesarias, reserve);
-                ammo += disponibles;
-                reserve -= disponibles;
+                int needed = capacity - ammo;
+                int available = Math.min(needed, reserve);
+                ammo += available;
+                reserve -= available;
             }
         }
     }
@@ -146,13 +148,13 @@ public final class Weapon {
             ammo--;
         }
         timer = cooldown;
-        fireAnim = ANIMACION_DISPARO;
+        fireAnim = FIRE_ANIMATION;
     }
 
     /**
      * Empieza la recarga si hay balas en la reserva.
      *
-     * @return {@code true} si se inicio
+     * @return {@code true} si se inició
      */
     public boolean startReload() {
         if (reloading || ammo >= capacity || reserve <= 0) {
@@ -164,27 +166,27 @@ public final class Weapon {
     }
 
     /**
-     * Agrega municion a la reserva.
+     * Agrega munición a la reserva.
      *
-     * @param balas balas a sumar
-     * @return {@code true} si se agrego algo
+     * @param rounds balas a sumar
+     * @return {@code true} si se agregó algo
      */
-    public boolean addReserve(int balas) {
-        if (balas <= 0) {
+    public boolean addReserve(int rounds) {
+        if (rounds <= 0) {
             return false;
         }
-        int antes = reserve;
-        reserve = Math.min(maxReserve, reserve + balas);
-        return reserve != antes;
+        int before = reserve;
+        reserve = Math.min(maxReserve, reserve + rounds);
+        return reserve != before;
     }
 
-    /** Deja el arma lista, con cargador y reserva llenos. */
+    /** Deja el arma lista, con cargador lleno y la reserva inicial. */
     public void reset() {
         timer = 0f;
         reloading = false;
         reloadTimer = 0f;
         fireAnim = 0f;
         ammo = capacity;
-        reserve = maxReserve;
+        reserve = initialReserve;
     }
 }

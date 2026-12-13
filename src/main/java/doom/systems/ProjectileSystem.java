@@ -3,6 +3,7 @@ package doom.systems;
 import doom.app.GameSession;
 import doom.app.GameState;
 import doom.audio.Audio;
+import doom.model.CollisionLayers;
 import doom.model.Player;
 import doom.model.Projectile;
 import mandarina.collision.CollisionWorld;
@@ -24,7 +25,6 @@ import mandarina.math.Vec3;
 @EngineModule(id = "projectiles", priority = 925, autoInstall = false)
 public final class ProjectileSystem implements EntitySystem {
 
-    private static final int WORLD_LAYER = 1;
     private static final float HIT_RADIUS = 0.7f;
 
     private CollisionWorld collision;
@@ -61,8 +61,8 @@ public final class ProjectileSystem implements EntitySystem {
             Vec3 direction = projectile.direction();
             float advance = projectile.speed() * dt;
 
-            if (collision.raycast(transform.position, direction, advance + 0.2f, WORLD_LAYER)
-                    .isPresent()) {
+            if (collision.raycast(transform.position, direction, advance + 0.2f,
+                    CollisionLayers.WORLD).isPresent()) {
                 world.destroy(entity);
                 continue;
             }

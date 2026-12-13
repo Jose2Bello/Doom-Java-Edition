@@ -20,17 +20,17 @@ public final class PickupFactory {
      * Crea un recogible flotando sobre el suelo.
      *
      * @param world    mundo destino
-     * @param posicion posicion del enemigo que lo suelta
-     * @param tipo     vida o municion
-     * @param cantidad puntos o balas
-     * @param textura  sprite
+     * @param position posición del enemigo que lo suelta
+     * @param type     vida o munición
+     * @param amount   puntos o balas
+     * @param texture  sprite
      */
-    public static void spawn(World world, Vec3 posicion, Pickup.Tipo tipo,
-            float cantidad, TextureData textura) {
-        Entity entidad = world.create();
-        world.add(entidad, new Transform(new Vec3(posicion.x(), 0.45f, posicion.z())));
-        world.add(entidad, new Sprite(textura, 0.6f, 0.6f, Vec3.ONE, 1,
+    public static void spawn(World world, Vec3 position, Pickup.Type type,
+            float amount, TextureData texture) {
+        Entity entity = world.create();
+        world.add(entity, new Transform(new Vec3(position.x(), 0.45f, position.z())));
+        world.add(entity, new Sprite(texture, 0.6f, 0.6f, Vec3.ONE, 1,
                 BillboardMode.FACING_CAMERA));
-        world.add(entidad, new Pickup(tipo, cantidad));
+        world.add(entity, new Pickup(type, amount));
     }
 }
