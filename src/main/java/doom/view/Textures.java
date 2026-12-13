@@ -68,6 +68,32 @@ public final class Textures {
         return new TextureData(side, side, rgba);
     }
 
+    /** @return viñeta negra con alfa creciente hacia los bordes */
+    public static TextureData vignette() {
+        int width = 128;
+        int height = 96;
+        byte[] rgba = new byte[width * height * 4];
+        float centerX = (width - 1) * 0.5f;
+        float centerY = (height - 1) * 0.5f;
+        float halfWidth = width * 0.5f;
+        float halfHeight = height * 0.5f;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                float dx = (x - centerX) / halfWidth;
+                float dy = (y - centerY) / halfHeight;
+                float distance = (float) Math.sqrt(dx * dx + dy * dy);
+                float alpha = smoothstep(0.58f, 1.30f, distance) * 0.52f;
+                int index = (y * width + x) * 4;
+                rgba[index] = 0;
+                rgba[index + 1] = 0;
+                rgba[index + 2] = 0;
+                rgba[index + 3] = channel(alpha);
+            }
+        }
+        return new TextureData(width, height, rgba);
+    }
+
     /** @return botiquín con una cruz verde */
     public static TextureData healthPack() {
         int side = 32;
@@ -171,6 +197,11 @@ public final class Textures {
                 rgba[index + 3] = (byte) 255;
             }
         }
+    }
+
+    private static float smoothstep(float edge0, float edge1, float value) {
+        float t = Math.max(0f, Math.min(1f, (value - edge0) / (edge1 - edge0)));
+        return t * t * (3f - 2f * t);
     }
 
     private static byte channel(float value) {

@@ -21,7 +21,7 @@ java {
 
 dependencies {
     implementation 'mandarina:engine:0.1.1'
-    implementation 'mandarina:render:0.1.1'
+    implementation 'mandarina:render:0.1.2'
     implementation 'mandarina:collision:0.1.1'
 
     annotationProcessor 'mandarina:processor:0.1.1'

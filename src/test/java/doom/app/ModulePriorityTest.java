@@ -1,5 +1,7 @@
 package doom.app;
 
+import doom.view.ArcadeViewportModule;
+import doom.view.CrtOverlay;
 import doom.view.Hud;
 import doom.view.HudLayout;
 import doom.view.Menu;
@@ -23,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ModulePriorityTest {
 
     private static final List<Class<?>> ORDER = List.of(
+            ArcadeViewportModule.class,
             Game.class,
             HudLayout.class,
             MenuLayout.class,
@@ -31,6 +34,7 @@ class ModulePriorityTest {
             ShotgunView.class,
             Hud.class,
             Menu.class,
+            CrtOverlay.class,
             Renderer3D.class
     );
 

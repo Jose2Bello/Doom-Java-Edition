@@ -56,6 +56,19 @@ El ZIP queda en `build/distributions/` y arranca con el script `bin/doom-java-ed
 
 El cursor se captura durante la partida y se libera en los menús.
 
+## Presentación arcade
+
+- La ventana arranca en **1024x768** y se puede redimensionar. El área de juego
+  se mantiene siempre en **4:3** y se centra: si la ventana es más ancha
+  aparecen bandas negras a los lados, y si es más alta también arriba y abajo.
+- El **HUD** imita la barra de estado del Doom clásico: munición, vida, puntos y
+  oleada, con biseles metálicos y números rojos grandes. No incluye la cara del
+  marine.
+- La escopeta, los menús y el HUD escalan con el tamaño del área 4:3.
+- El acabado incluye **scanlines**, **viñeta** y un **bisel arcade** dibujados
+  como capas de UI. No es un shader CRT real: no hay curvatura de pantalla ni
+  aberración cromática.
+
 ## Reglas y puntuación
 
 - El jugador empieza con **100 de vida**.
@@ -177,9 +190,15 @@ Mandarina aporta:
 - colisión AABB/OBB, raycast y movimiento;
 - entrada por acciones.
 
-El juego incluye todos sus assets: las texturas de enemigos, proyectiles y
-recogibles se generan por código, y la escopeta usa una hoja de sprites incluida
-en `src/main/resources/weapons/shotgun/`.
+El juego usa una compilación parcheada de **render 0.1.2** que permite
+desactivar el overlay de métricas del motor en tiempo de ejecución. Es el único
+cambio respecto a Mandarina 0.1.1 y está versionado en `maven/`. Si el
+`settings.gradle` detecta el repositorio `../mandarina`, ese checkout debe
+incluir también el cambio de render 0.1.2.
+
+El juego incluye todos sus assets: las texturas de enemigos, proyectiles,
+recogibles y la viñeta CRT se generan por código, y la escopeta usa una hoja de
+sprites incluida en `src/main/resources/weapons/shotgun/`.
 
 ## Tests
 
@@ -195,7 +214,9 @@ La suite cubre:
 - vida, muerte y cooldown de enemigos;
 - composición de oleadas;
 - arma: cargador, recarga, reserva, reinicio y animación de disparo;
-- construcción de todas las pantallas de layout;
+- construcción de todas las pantallas de layout y centrado del HUD en ventanas
+  16:9 con bandas laterales;
+- viewport 4:3 y textura procedural de viñeta;
 - prueba de humo del motor: iniciar, pausar, morir y reiniciar sin ventana.
 
 ## Depuración
@@ -215,6 +236,8 @@ JAVA_TOOL_OPTIONS='-Ddoom.autostart=true -Ddoom.frames=300' ./gradlew run
 - Una sola arena.
 - Sin modelos 3D: enemigos y escenario usan texturas procedurales y el arma,
   una hoja de sprites.
+- El efecto CRT es una capa de UI (scanlines y viñeta), sin curvatura ni
+  aberración cromática.
 
 ## Créditos
 
