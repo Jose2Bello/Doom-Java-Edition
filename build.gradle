@@ -14,7 +14,7 @@ repositories {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
@@ -34,8 +34,64 @@ application {
     mainClass = 'doom.Main'
 }
 
+// ---------------------------------------------------------------------------
+// Empaquetado autocontenido con jpackage (incluye su propio runtime de Java).
+// ---------------------------------------------------------------------------
+
+def osName = System.getProperty('os.name').toLowerCase()
+def osLabel = osName.contains('win') ? 'windows' : (osName.contains('mac') ? 'macos' : 'linux')
+
+def javaToolchainLauncher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(17)
+}
+
+def jpackageExecutable = providers.provider {
+    def exe = osName.contains('win') ? 'jpackage.exe' : 'jpackage'
+    new File(javaToolchainLauncher.get().metadata.installationPath.asFile, "bin/${exe}")
+}
+
+def jpackageOutput = layout.buildDirectory.dir('jpackage')
+
+tasks.register('jpackageImage', Exec) {
+    group = 'distribution'
+    description = 'Crea una imagen de aplicación autocontenida con jpackage (runtime incluido).'
+    dependsOn installDist
+
+    doFirst {
+        project.delete(jpackageOutput)
+        jpackageOutput.get().asFile.mkdirs()
+    }
+
+    executable = jpackageExecutable.get().absolutePath
+    args = [
+        '--type', 'app-image',
+        '--name', 'Doom Java Edition',
+        '--app-version', project.version,
+        '--input', layout.buildDirectory.dir('install/doom-java-edition/lib').get().asFile.absolutePath,
+        '--main-jar', "doom-java-edition-${project.version}.jar",
+        '--main-class', 'doom.Main',
+        '--dest', jpackageOutput.get().asFile.absolutePath,
+        '--java-options', '-Dfile.encoding=UTF-8'
+    ]
+}
+
+tasks.register('jpackageZip', Zip) {
+    group = 'distribution'
+    description = 'Comprime la imagen de jpackage lista para repartir.'
+    dependsOn jpackageImage
+
+    from jpackageOutput
+
+    // El ZIP debe conservar el permiso de ejecución del lanzador en Linux/macOS.
+    useFileSystemPermissions()
+
+    archiveFileName = "DoomJavaEdition-${project.version}-${osLabel}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.release = 17
     options.compilerArgs += ['-Amandarina.registryPackage=doom.registry']
 }
 

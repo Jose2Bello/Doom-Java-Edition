@@ -1,6 +1,6 @@
 # Doom Java Edition
 
-Juego arcade en primera persona para Java 21. El objetivo es sobrevivir a
+Juego arcade en primera persona para Java 17. El objetivo es sobrevivir a
 oleadas de enemigos, conseguir la mayor puntuación posible y dejar tus
 iniciales en la tabla de récords.
 
@@ -10,7 +10,7 @@ módulos, ECS, colisión y UI. Los artefactos del motor están incluidos en
 
 ## Requisitos
 
-- **JDK 21**.
+- **JDK 17**.
 - No hace falta instalar Gradle: se incluye el wrapper.
 - Linux o Windows con OpenGL 3.3.
 
@@ -37,6 +37,45 @@ También se puede generar una distribución:
 ```
 
 El ZIP queda en `build/distributions/` y arranca con el script `bin/doom-java-edition`.
+
+## Empaquetar con Java incluido (jpackage)
+
+Se puede generar una aplicación autocontenida: el jugador no necesita instalar
+Java. Usa `jpackage`, incluido en el JDK 17.
+
+```bash
+./gradlew jpackageImage   # carpeta build/jpackage/Doom Java Edition
+./gradlew jpackageZip     # ZIP listo para repartir en build/distributions/
+```
+
+La carpeta contiene un lanzador nativo (`Doom Java Edition.exe` en Windows o
+`Doom Java Edition` en Linux/macOS) y su propio runtime de Java. En Windows basta
+con descomprimir el ZIP y ejecutar el `.exe`.
+
+> **Importante:** `jpackage` solo genera ejecutables para el sistema donde se
+> ejecuta. Para obtener un `.exe` de Windows hay que lanzar la tarea en Windows
+> (o usar el workflow de GitHub Actions incluido). Desde Linux se puede generar
+> el paquete de Linux, pero no un `.exe`.
+
+En Windows, la imagen `app-image` no necesita herramientas extra. Si se quiere
+un instalador `--type exe` o `msi`, hace falta instalar
+[WiX Toolset](https://wixtoolset.org/) y añadir la opción correspondiente.
+
+### Generar el `.exe` sin tener Windows
+
+El repositorio incluye `.github/workflows/windows-portable.yml`. Desde GitHub:
+
+1. Sube los cambios a `main`.
+2. Ve a **Actions → Windows portable build → Run workflow**.
+3. Descarga el artefacto `DoomJavaEdition-windows` y repártelo.
+
+También se ejecuta automáticamente al publicar un tag `v*`.
+
+### Alternativa rápida sin empaquetar
+
+La distribución normal (`distZip`) ya incluye los nativos de Linux y Windows.
+Quien la pruebe solo necesita un **JDK 17** instalado y ejecutar
+`bin\doom-java-edition.bat` en Windows.
 
 ## Cómo jugar
 
@@ -216,8 +255,18 @@ Mandarina aporta:
 - colisión AABB/OBB, raycast y movimiento;
 - entrada por acciones.
 
-El juego usa **render 0.1.2** de Mandarina, incluido en `maven/`. El juego
-desactiva el overlay de métricas del motor y dibuja su propio HUD.
+El juego usa **render 0.1.2** de Mandarina, incluido en `maven/`. Los
+artefactos de `maven/` están recompilados con `--release 17` para que el juego
+se pueda compilar y ejecutar con JDK 17. El juego desactiva el overlay de
+métricas del motor y dibuja su propio HUD.
+
+El build compuesto con el código fuente de Mandarina (`../mandarina`) está
+desactivado por defecto para no arrastrar su bytecode de Java 21. Se puede
+activar con `-PmandarinaComposite` (requiere JDK 21):
+
+```bash
+./gradlew -PmandarinaComposite run
+```
 
 Los enemigos y el arma usan hojas de sprites incluidas en
 `src/main/resources/enemies/` y `src/main/resources/weapons/shotgun/`. Los

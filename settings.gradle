@@ -1,6 +1,10 @@
 rootProject.name = 'doom-java-edition'
 
 // Build compuesto opcional con el código fuente de Mandarina.
-if (file('../mandarina').exists()) {
+// Por defecto se usan los artefactos de maven/, recompilados para Java 17.
+// Para desarrollar contra el código fuente del motor (Java 21) hay que activarlo:
+//   ./gradlew -PmandarinaComposite ...
+def useMandarinaComposite = gradle.startParameter.projectProperties.containsKey('mandarinaComposite')
+if (useMandarinaComposite && file('../mandarina').exists()) {
     includeBuild('../mandarina')
 }
