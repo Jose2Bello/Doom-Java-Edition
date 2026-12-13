@@ -41,7 +41,9 @@ public final class PlayerLookSystem implements FreeStep {
     @Override
     public void onFrame(FrameContext frame) {
         if (session.state() == GameState.PLAYING && player.alive()) {
-            float yaw = player.yaw() + input.mouseDeltaX() * SENSITIVITY;
+            // El eje X de la camara esta invertido respecto al raton: girar el
+            // cursor a la derecha debe girar la vista a la derecha.
+            float yaw = player.yaw() - input.mouseDeltaX() * SENSITIVITY;
             float pitch = clamp(player.pitch() - input.mouseDeltaY() * SENSITIVITY);
             player.yaw(yaw);
             player.pitch(pitch);
