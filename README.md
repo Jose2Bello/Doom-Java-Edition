@@ -162,7 +162,8 @@ Input → Game (estado) → Systems (simulación) → World (ECS) → View (HUD/
 | Factory | `EnemyFactory`, `PickupFactory`, `Enemy.brute/shooter`, `WavePlan.forWave` | Construyen entidades y valores configurados. |
 | Value Object | `ScoreEntry`, `WavePlan`, `Pickup` | Datos inmutables con validación. |
 | State | `GameState` + `Game` | Estados de menú, partida, pausa y game over. |
-| Facade | `Game` | Coordina sesión, motor y puntuaciones. |
+| Facade | `Game` / `GameSession` | Coordinan la partida y exponen el estado compartido. |
+| Strategy | `SoundPlayer` / `Audio` / `SilentSoundPlayer` | Reproducción de audio intercambiable. |
 | Composition Root | `Main` | Cablea servicios y módulos. |
 | Inyección de dependencias | `EngineServices` | Registro y resolución de servicios del motor. |
 

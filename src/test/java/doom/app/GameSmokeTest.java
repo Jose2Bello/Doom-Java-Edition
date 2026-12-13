@@ -1,5 +1,7 @@
 package doom.app;
 
+import doom.audio.SilentSoundPlayer;
+import doom.audio.SoundPlayer;
 import doom.input.GameControls;
 import doom.model.Enemy;
 import doom.model.EnemyFactory;
@@ -61,6 +63,7 @@ class GameSmokeTest {
         engine.services().register(GameSession.class, session);
         engine.services().register(ScoreRepository.class, scores);
         engine.services().register(HighScoreTable.class, table);
+        engine.services().register(SoundPlayer.class, new SilentSoundPlayer());
         FakeInputSource source = new FakeInputSource();
         engine.services().register(Input.class, new Input(source, GameControls.inputMap()));
 

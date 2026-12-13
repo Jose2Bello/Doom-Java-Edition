@@ -15,19 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 16 bits mono y se reproduce con {@link Clip}. Si la máquina no tiene salida de
  * audio, el sistema se desactiva en silencio.</p>
  */
-public final class Audio {
-
-    /** Efectos disponibles. */
-    public enum Sound {
-        SHOOT,
-        BLAST,
-        HIT,
-        DEATH,
-        HURT,
-        RELOAD,
-        WAVE,
-        PICKUP
-    }
+public final class Audio implements SoundPlayer {
 
     private static final int RATE = 22050;
     private static final int MAX_CLIPS = 8;
@@ -42,6 +30,7 @@ public final class Audio {
      *
      * @param sound efecto a reproducir
      */
+    @Override
     public void play(Sound sound) {
         if (!enabled || sound == null) {
             return;
@@ -134,33 +123,33 @@ public final class Audio {
             }
         }
 
-        int muestras = Math.max(1, (int) (RATE * duration));
-        byte[] pcm = new byte[muestras * 2];
+        int samples = Math.max(1, (int) (RATE * duration));
+        byte[] pcm = new byte[samples * 2];
         java.util.Random random = new java.util.Random(1234);
 
-        for (int i = 0; i < muestras; i++) {
+        for (int i = 0; i < samples; i++) {
             float t = i / (float) RATE;
-            float progreso = i / (float) muestras;
-            float frecuencia = from + (to - from) * progreso;
-            float tono = (float) Math.sin(2 * Math.PI * frecuencia * t);
-            float signal = tono * (1f - progreso);
-            signal += (random.nextFloat() * 2f - 1f) * noise * (1f - progreso) * 0.5f;
+            float progress = i / (float) samples;
+            float frequency = from + (to - from) * progress;
+            float tone = (float) Math.sin(2 * Math.PI * frequency * t);
+            float signal = tone * (1f - progress);
+            signal += (random.nextFloat() * 2f - 1f) * noise * (1f - progress) * 0.5f;
             signal = Math.max(-1f, Math.min(1f, signal)) * 0.6f;
 
-            short valor = (short) (signal * Short.MAX_VALUE);
-            pcm[i * 2] = (byte) (valor & 0xFF);
-            pcm[i * 2 + 1] = (byte) ((valor >> 8) & 0xFF);
+            short value = (short) (signal * Short.MAX_VALUE);
+            pcm[i * 2] = (byte) (value & 0xFF);
+            pcm[i * 2 + 1] = (byte) ((value >> 8) & 0xFF);
         }
 
         return wav(pcm);
     }
 
     private static byte[] wav(byte[] pcm) {
-        int tamanoDatos = pcm.length;
-        byte[] wav = new byte[44 + tamanoDatos];
+        int dataSize = pcm.length;
+        byte[] wav = new byte[44 + dataSize];
 
         writeText(wav, 0, "RIFF");
-        writeInt(wav, 4, 36 + tamanoDatos);
+        writeInt(wav, 4, 36 + dataSize);
         writeText(wav, 8, "WAVE");
         writeText(wav, 12, "fmt ");
         writeInt(wav, 16, 16);
@@ -171,27 +160,27 @@ public final class Audio {
         writeShort(wav, 32, 2);
         writeShort(wav, 34, 16);
         writeText(wav, 36, "data");
-        writeInt(wav, 40, tamanoDatos);
-        System.arraycopy(pcm, 0, wav, 44, tamanoDatos);
+        writeInt(wav, 40, dataSize);
+        System.arraycopy(pcm, 0, wav, 44, dataSize);
 
         return wav;
     }
 
-    private static void writeText(byte[] destino, int posicion, String texto) {
-        for (int i = 0; i < texto.length(); i++) {
-            destino[posicion + i] = (byte) texto.charAt(i);
+    private static void writeText(byte[] target, int position, String text) {
+        for (int i = 0; i < text.length(); i++) {
+            target[position + i] = (byte) text.charAt(i);
         }
     }
 
-    private static void writeInt(byte[] destino, int posicion, int valor) {
-        destino[posicion] = (byte) (valor & 0xFF);
-        destino[posicion + 1] = (byte) ((valor >> 8) & 0xFF);
-        destino[posicion + 2] = (byte) ((valor >> 16) & 0xFF);
-        destino[posicion + 3] = (byte) ((valor >> 24) & 0xFF);
+    private static void writeInt(byte[] target, int position, int value) {
+        target[position] = (byte) (value & 0xFF);
+        target[position + 1] = (byte) ((value >> 8) & 0xFF);
+        target[position + 2] = (byte) ((value >> 16) & 0xFF);
+        target[position + 3] = (byte) ((value >> 24) & 0xFF);
     }
 
-    private static void writeShort(byte[] destino, int posicion, int valor) {
-        destino[posicion] = (byte) (valor & 0xFF);
-        destino[posicion + 1] = (byte) ((valor >> 8) & 0xFF);
+    private static void writeShort(byte[] target, int position, int value) {
+        target[position] = (byte) (value & 0xFF);
+        target[position + 1] = (byte) ((value >> 8) & 0xFF);
     }
 }
