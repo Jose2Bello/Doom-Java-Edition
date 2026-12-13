@@ -75,6 +75,14 @@ public final class Menu implements FreeStep {
             ui.clearFocus();
             lastState = session.state();
         }
+
+        // El layout del estado actual se construye antes de este modulo; si por
+        // un cambio de estado en el mismo frame todavia no existe, se espera al
+        // siguiente en lugar de fallar.
+        if (session.state() != GameState.PLAYING && layout.find("menu").isEmpty()) {
+            return;
+        }
+
         switch (session.state()) {
             case MENU -> drawMainMenu();
             case PAUSED -> drawPause();

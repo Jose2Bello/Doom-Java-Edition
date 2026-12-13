@@ -22,7 +22,7 @@ import mandarina.math.Vec3;
  * capturar o liberar el cursor y pausar el motor. Los botones de los menús
  * llaman a estos métodos en vez de tocar el estado directamente.</p>
  */
-@EngineModule(id = "game", priority = 980, autoInstall = false)
+@EngineModule(id = "game", priority = 940, autoInstall = false)
 public final class Game implements FreeStep {
 
     private World world;
