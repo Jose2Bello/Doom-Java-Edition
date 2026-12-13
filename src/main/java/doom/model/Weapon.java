@@ -8,9 +8,18 @@ package doom.model;
  */
 public final class Weapon {
 
-    private static final int MAGAZINE_SIZE = 6;
-    private static final float RELOAD_SECONDS = 1.6f;
-    private static final int INITIAL_RESERVE = 30;
+    /** Daño del culatazo cuando no queda munición. */
+    public static final float MELEE_DAMAGE = 30f;
+
+    /** Alcance del culatazo en metros. */
+    public static final float MELEE_RANGE = 2.4f;
+
+    /** Segundos entre culatazos. */
+    public static final float MELEE_COOLDOWN = 0.9f;
+
+    private static final int MAGAZINE_SIZE = 8;
+    private static final float RELOAD_SECONDS = 1.4f;
+    private static final int INITIAL_RESERVE = 40;
     private static final float FIRE_ANIMATION = 0.45f;
 
     private final float damage;
@@ -27,8 +36,9 @@ public final class Weapon {
     private float timer;
     private float reloadTimer;
     private float fireAnim;
+    private float meleeTimer;
 
-    /** Crea la escopeta por defecto: 6 cartuchos, 30 de reserva y 1,6 s de recarga. */
+    /** Crea la escopeta por defecto: 8 cartuchos, 40 de reserva y 1,4 s de recarga. */
     public Weapon() {
         this(70f, 0.8f, 30f, MAGAZINE_SIZE, RELOAD_SECONDS, INITIAL_RESERVE);
     }
@@ -63,7 +73,7 @@ public final class Weapon {
         this.ammo = this.capacity;
         this.initialReserve = Math.max(0, reserve);
         this.reserve = this.initialReserve;
-        this.maxReserve = Math.max(this.reserve, this.capacity * 5);
+        this.maxReserve = Math.max(this.reserve, this.capacity * 8);
     }
 
     public float damage() {
@@ -87,6 +97,11 @@ public final class Weapon {
     /** @return balas de reserva */
     public int reserve() {
         return reserve;
+    }
+
+    /** @return capacidad máxima de la reserva */
+    public int maxReserve() {
+        return maxReserve;
     }
 
     /** @return {@code true} si se está recargando */
@@ -120,6 +135,11 @@ public final class Weapon {
         return !reloading && ammo > 0 && timer <= 0f;
     }
 
+    /** @return {@code true} si puede usar el culatazo de emergencia */
+    public boolean canMelee() {
+        return !reloading && ammo == 0 && reserve == 0 && meleeTimer <= 0f;
+    }
+
     /**
      * @param deltaSeconds tiempo real del frame
      */
@@ -129,6 +149,7 @@ public final class Weapon {
         }
         timer = Math.max(0f, timer - deltaSeconds);
         fireAnim = Math.max(0f, fireAnim - deltaSeconds);
+        meleeTimer = Math.max(0f, meleeTimer - deltaSeconds);
 
         if (reloading) {
             reloadTimer -= deltaSeconds;
@@ -149,6 +170,20 @@ public final class Weapon {
         }
         timer = cooldown;
         fireAnim = FIRE_ANIMATION;
+    }
+
+    /**
+     * Lanza un culatazo de emergencia sin gastar munición.
+     *
+     * @return {@code true} si se ejecutó
+     */
+    public boolean melee() {
+        if (!canMelee()) {
+            return false;
+        }
+        meleeTimer = MELEE_COOLDOWN;
+        fireAnim = FIRE_ANIMATION;
+        return true;
     }
 
     /**
@@ -180,12 +215,35 @@ public final class Weapon {
         return reserve != before;
     }
 
+    /**
+     * Añade munición empezando por el cargador y siguiendo por la reserva.
+     *
+     * <p>Así una caja no se desperdicia cuando la reserva está llena pero
+     * todavía queda hueco en el cargador.</p>
+     *
+     * @param rounds balas a sumar
+     * @return {@code true} si se añadió algo
+     */
+    public boolean addAmmo(int rounds) {
+        if (rounds <= 0) {
+            return false;
+        }
+        int beforeAmmo = ammo;
+        int beforeReserve = reserve;
+        int toMagazine = Math.min(capacity - ammo, rounds);
+        ammo += toMagazine;
+        rounds -= toMagazine;
+        reserve = Math.min(maxReserve, reserve + rounds);
+        return ammo != beforeAmmo || reserve != beforeReserve;
+    }
+
     /** Deja el arma lista, con cargador lleno y la reserva inicial. */
     public void reset() {
         timer = 0f;
         reloading = false;
         reloadTimer = 0f;
         fireAnim = 0f;
+        meleeTimer = 0f;
         ammo = capacity;
         reserve = initialReserve;
     }

@@ -45,6 +45,7 @@ El ZIP queda en `build/distributions/` y arranca con el script `bin/doom-java-ed
 | Mover | `WASD` o flechas |
 | Mirar | Ratón |
 | Disparar | Clic izquierdo o `Ctrl` |
+| Culatazo (sin balas) | Clic izquierdo o `Ctrl` |
 | Recargar | `R` |
 | Saltar | `Espacio` |
 | Pausa | `Esc` |
@@ -54,6 +55,24 @@ El ZIP queda en `build/distributions/` y arranca con el script `bin/doom-java-ed
 | Salir desde el menú | `Q` o el botón `SALIR` |
 
 El cursor se captura durante la partida y se libera en los menús.
+
+## La Fundición
+
+La arena es una fundición industrial abandonada de **40 × 40**. El jugador
+aparece en un **crisol central hundido** de 24 × 24, rodeado por una pasarela de
+mantenimiento elevada a la que se sube por cuatro rampas. Los enemigos salen de
+**ocho portones** repartidos por el perímetro y cada zona tiene su propia
+silueta y cobertura:
+
+- **La Caldera** (noroeste): horno, chimenea y tuberías.
+- **El Taller** (noreste): contenedores, bancos de trabajo y suministros.
+- **La Sala de Control** (sureste): garita con consolas y pantallas.
+- **El Sumidero** (suroeste): rejilla, tuberías rotas y chatarra.
+- **La Pasarela** (anillo superior): tuberías, cajas de conexiones y portones.
+
+Los portones tienen luces de colores para orientarse y las oleadas activan solo
+unos cuantos a la vez, de modo que los enemigos no aparecen todos por el mismo
+sitio.
 
 ## Presentación arcade
 
@@ -69,20 +88,28 @@ El cursor se captura durante la partida y se libera en los menús.
 ## Reglas y puntuación
 
 - El jugador empieza con **100 de vida**.
-- La escopeta tiene un cargador de **6 cartuchos**, una reserva inicial de
-  **30 balas** y tarda **1,6 s** en recargar con `R`.
-- Al vaciar el cargador se recarga automáticamente si queda reserva. La reserva
-  también se puede aumentar recogiendo cajas de munición.
-- Al morir, algunos enemigos sueltan un **botiquín** (recupera vida) o una
-  **caja de munición** (añade balas a la reserva).
+- La escopeta tiene un cargador de **8 cartuchos**, una reserva inicial de
+  **40 balas** y tarda **1,4 s** en recargar con `R`.
+- La reserva máxima es de **64 balas**. Al vaciar el cargador se recarga
+  automáticamente si queda reserva.
+- Las cajas de munición añaden **30 balas** y rellenan primero el cargador.
+- Al morir, algunos enemigos sueltan un **botiquín** (recupera 25 de vida) o una
+  **caja de munición**. La probabilidad base es del **40%**.
+- Si la munición total baja a **8 balas o menos**, el siguiente recogible
+  prioriza munición. Si la vida baja de **35**, prioriza vida.
+- Tras **4 bajas seguidas sin munición**, la siguiente caja está garantizada.
+- Cuando no queda ninguna bala, el clic ejecuta un **culatazo**: 30 de daño,
+  2,4 m de alcance y 0,9 s de recuperación. El HUD avisa con `CLIC: CULATAZO`.
 - Cada enemigo eliminado suma puntos:
-  - bruto: **100 puntos**;
-  - tirador: **150 puntos**.
+  - bruto (Evil Larry): **100 puntos**;
+  - tirador (Chipi): **150 puntos**;
+  - explosivo (gato explosivo): **200 puntos** si se mata antes de que detone.
 - Al superar una oleada se suma un bonus de **50 × número de oleada**.
 - Las oleadas son crecientes:
   - la primera es solo de brutos;
   - desde la segunda aparecen tiradores;
-  - el número de enemigos aumenta hasta un máximo de 14 por oleada.
+  - desde la tercera aparecen explosivos que persiguen y detonan al acercarse;
+  - el número de enemigos aumenta hasta un máximo de **18** por oleada.
 - Si la vida llega a cero, termina la partida.
 - En game over se eligen tres iniciales y se guarda la puntuación.
 
@@ -169,8 +196,8 @@ Input → Game (estado) → Systems (simulación) → World (ECS) → View (HUD/
 |---|---|---|
 | Repository | `ScoreRepository` / `BinaryScoreRepository` | Contrato de persistencia y su implementación binaria. |
 | Cache | `HighScoreTable` | Mantiene la tabla en memoria y la recarga al guardar. |
-| Factory | `EnemyFactory`, `PickupFactory`, `Enemy.brute/shooter`, `WavePlan.forWave` | Construyen entidades y valores configurados. |
-| Value Object | `ScoreEntry`, `WavePlan`, `Pickup` | Datos inmutables con validación. |
+| Factory | `EnemyFactory`, `PickupFactory`, `Enemy.brute/shooter/exploder`, `WavePlan.forWave` | Construyen entidades y valores configurados. |
+| Value Object | `ScoreEntry`, `WavePlan`, `Pickup`, `SpawnGate`, `RampPath` | Datos inmutables con validación. |
 | State | `GameState` + `Game` | Estados de menú, partida, pausa y game over. |
 | Facade | `Game` / `GameSession` | Coordinan la partida y exponen el estado compartido. |
 | Strategy | `SoundPlayer` / `Audio` / `SilentSoundPlayer` | Reproducción de audio intercambiable. |
@@ -190,9 +217,20 @@ Mandarina aporta:
 El juego usa **render 0.1.2** de Mandarina, incluido en `maven/`. El juego
 desactiva el overlay de métricas del motor y dibuja su propio HUD.
 
-El juego incluye todos sus assets: las texturas de enemigos, proyectiles,
-recogibles y la viñeta CRT se generan por código, y la escopeta usa una hoja de
-sprites incluida en `src/main/resources/weapons/shotgun/`.
+Los enemigos y el arma usan hojas de sprites incluidas en
+`src/main/resources/enemies/` y `src/main/resources/weapons/shotgun/`. Los
+proyectiles, recogibles y la viñeta CRT se generan por código.
+
+Las hojas de enemigos son PNG RGBA normalizados a fotogramas de **192 × 192**,
+con transparencia y fondo recortado. `enemies/metadata.json` documenta la
+cuadrícula, los FPS y el tamaño visual de cada enemigo.
+
+Los sonidos de los enemigos y la música están en `src/main/resources/audio/`
+como WAV PCM mono a 22050 Hz. La música de fondo suena en bucle durante toda la
+aplicación. Chipi reproduce su tema en bucle mientras sigue vivo; Evil Larry
+maúlla periódicamente mientras está presente; el gato explosivo sisea al
+encender la mecha y usa su clip al detonar. La procedencia de cada audio está
+documentada en `src/main/resources/audio/README.md`.
 
 ## Tests
 
@@ -205,9 +243,15 @@ La suite cubre:
 - tabla de puntuaciones binaria, orden, límite y archivos corruptos;
 - estado de partida, iniciales y temporizadores;
 - daño, invulnerabilidad y muerte del jugador;
-- vida, muerte y cooldown de enemigos;
+- vida, muerte, cooldown y gravedad de enemigos;
+- explosión del gato, daño en área y mecha;
+- carga de WAV, música de fondo y bucle ambiental de Chipi;
 - composición de oleadas;
-- arma: cargador, recarga, reserva, reinicio y animación de disparo;
+- arma: cargador, recarga, reserva máxima, relleno de cargador y culatazo;
+- reparto de recogibles, pity anti-sequía y altura de las cajas en el anillo;
+- geometría de La Fundición: portones, rampas y cotas de aparición;
+- colisión de las rampas: el jugador sube a la pasarela y los enemigos quedan
+  apoyados en los portones;
 - construcción de todas las pantallas de layout y centrado del HUD en ventanas
   16:9 con bandas laterales;
 - viewport 4:3 y textura procedural de viñeta;
@@ -228,12 +272,17 @@ la plataforma disponible.
 
 ## Alcance actual
 
-- Una arena y una escopeta.
-- Enemigos con IA de persecución y disparo.
+- Una arena, **La Fundición**, con dos alturas, cuatro rampas y ocho portones.
+- Una escopeta y un culatazo de emergencia.
+- Enemigos con IA de persecución, caída, uso de rampas y disparo en 3D.
 - Puntuación por bajas y bonus de oleada.
-- Enemigos y escenario con texturas procedurales; arma con hoja de sprites.
+- Enemigos con hojas de sprites y escenario construido por geometría y colores;
+  el arma usa una hoja de sprites.
 
 ## Créditos
 
 Proyecto desarrollado para la asignatura de Programación Orientada a Objetos.
 Motor: **Mandarina**.
+
+Efectos de sonido de los enemigos: clips de YouTube enlazados en
+`src/main/resources/audio/README.md`.

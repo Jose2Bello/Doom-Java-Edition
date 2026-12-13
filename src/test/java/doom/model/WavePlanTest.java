@@ -12,18 +12,18 @@ class WavePlanTest {
     void firstWaveIsOnlyBrutes() {
         WavePlan plan = WavePlan.forWave(1);
 
-        assertEquals(2, plan.brutes());
+        assertEquals(3, plan.brutes());
         assertEquals(0, plan.shooters());
-        assertEquals(2, plan.total());
+        assertEquals(3, plan.total());
     }
 
     @Test
     void shootersAppearFromTheSecondWave() {
         WavePlan plan = WavePlan.forWave(2);
 
-        assertEquals(2, plan.brutes());
+        assertEquals(3, plan.brutes());
         assertEquals(1, plan.shooters());
-        assertEquals(3, plan.total());
+        assertEquals(4, plan.total());
     }
 
     @Test
@@ -31,10 +31,10 @@ class WavePlanTest {
         WavePlan ten = WavePlan.forWave(10);
         WavePlan twenty = WavePlan.forWave(20);
 
-        assertEquals(11, ten.total());
+        assertEquals(12, ten.total());
         assertEquals(4, ten.shooters());
-        assertEquals(14, twenty.total());
-        assertEquals(5, twenty.shooters());
+        assertEquals(18, twenty.total());
+        assertEquals(6, twenty.shooters());
         assertTrue(twenty.total() >= ten.total());
     }
 

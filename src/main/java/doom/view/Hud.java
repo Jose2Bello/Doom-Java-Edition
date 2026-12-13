@@ -99,20 +99,23 @@ public final class Hud implements FreeStep {
     }
 
     private void drawAmmo(UiRect rect, float scale, FrameContext frame) {
+        int total = weapon.ammo() + weapon.reserve();
         String sub;
         Vec4 subColor;
         if (weapon.reloading()) {
             sub = "RECARGANDO " + Math.round(weapon.reloadProgress() * 100f) + "%";
             subColor = HUD_AMBER;
+        } else if (weapon.ammo() == 0 && weapon.reserve() == 0) {
+            sub = "CLIC: CULATAZO";
+            subColor = DANGER;
+        } else if (total <= 8) {
+            sub = "MUNICION BAJA";
+            subColor = DANGER;
         } else {
-            sub = "RESERVA " + weapon.reserve();
+            sub = "RESERVA " + weapon.reserve() + "/" + weapon.maxReserve();
             subColor = HUD_LABEL;
         }
-        boolean alert = weapon.ammo() == 0 && !weapon.reloading();
-        if (weapon.ammo() == 0 && weapon.reserve() == 0 && !weapon.reloading()) {
-            sub = "SIN MUNICION";
-            subColor = DANGER;
-        }
+        boolean alert = total <= 8 && !weapon.reloading();
         drawCell(rect, scale, "MUNICION",
                 String.format(Locale.ROOT, "%02d", weapon.ammo()),
                 sub, subColor, alert && flash(frame));

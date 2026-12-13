@@ -81,7 +81,11 @@ public final class PlayerSystem implements FixedStep {
             player.verticalVelocity(JUMP_IMPULSE);
             player.grounded(false);
         }
-        player.verticalVelocity(player.verticalVelocity() + GRAVITY * dt);
+        // Sin gravedad sobre una rampa quieto: al proyectar la caída contra la
+        // pendiente el cuerpo se deslizaría lentamente hacia abajo.
+        if (!player.grounded() || wish.lengthSquared() > 0f) {
+            player.verticalVelocity(player.verticalVelocity() + GRAVITY * dt);
+        }
 
         Vec3 delta = new Vec3(
                 wish.x() * SPEED * dt,

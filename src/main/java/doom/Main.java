@@ -11,6 +11,8 @@ import doom.model.Weapon;
 import doom.score.BinaryScoreRepository;
 import doom.score.HighScoreTable;
 import doom.score.ScoreRepository;
+import doom.systems.BackgroundMusicSystem;
+import doom.systems.EnemyAudioSystem;
 import doom.systems.EnemySystem;
 import doom.systems.PickupSystem;
 import doom.systems.PlayerLookSystem;
@@ -20,6 +22,7 @@ import doom.systems.WaveSystem;
 import doom.systems.WeaponSystem;
 import doom.view.ArcadeViewportModule;
 import doom.view.CrtOverlay;
+import doom.view.EnemyTextures;
 import doom.view.Hud;
 import doom.view.HudLayout;
 import doom.view.Menu;
@@ -38,7 +41,6 @@ import mandarina.render.Assets;
 import mandarina.render.Camera;
 import mandarina.render.Renderer3D;
 import mandarina.render.SpriteAnimationSystem;
-import mandarina.render.TextureData;
 import mandarina.render.UiLayout;
 import mandarina.render.UiLayoutModule;
 import mandarina.render.UiModule;
@@ -108,6 +110,7 @@ public final class Main {
 
         InputMap input = GameControls.inputMap();
         Assets assets = new Assets();
+        EnemyTextures enemyTextures = new EnemyTextures(assets);
 
         engine.install(new WindowModule(
                 config.windowWidth(), config.windowHeight(), config.vsync(),
@@ -117,17 +120,21 @@ public final class Main {
         engine.install(new CollisionModule());
         engine.install(new InterpolationSystem());
         engine.install(new SpriteAnimationSystem());
+        engine.install(new BackgroundMusicSystem());
 
         engine.install(new PlayerSystem());
         engine.install(new PlayerLookSystem());
         engine.install(new WeaponSystem(Textures.healthPack(), Textures.ammoBox()));
         engine.install(new ShotgunView(
                 () -> assets.texture("weapons/shotgun/spritesheet.png")));
-        engine.install(new EnemySystem(Textures.projectile()));
+        engine.install(new EnemySystem(Textures.projectile(),
+                enemyTextures::explosionFrames));
+        engine.install(new EnemyAudioSystem());
         engine.install(new ProjectileSystem());
         engine.install(new PickupSystem());
-        engine.install(new WaveSystem(level, Textures.bruteFrames(),
-                Textures.shooterFrames(), WAVE_SEED));
+        engine.install(new WaveSystem(level, enemyTextures::evilLarryFrames,
+                enemyTextures::chipiFrames, enemyTextures::explodingCatFrames,
+                WAVE_SEED));
 
         engine.install(new HudLayout());
         engine.install(new MenuLayout());
