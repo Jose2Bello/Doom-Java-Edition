@@ -1,0 +1,118 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "mandarina",
+    "module": "collision",
+    "version": "0.1.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "mandarina",
+          "module": "engine",
+          "version": {
+            "requires": "0.1.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "collision-0.1.1.jar",
+          "url": "collision-0.1.1.jar",
+          "size": 26103,
+          "sha512": "dabbec93570a46d7952ac6172cc174ab14e2badcb9ce42edd98ca0083582a35a65a17060a721841b40b40ee1af2bdc408628c569ee59c8b1dfd4e95c6678dcad",
+          "sha256": "459ef142b17e576d459d88009bae6dd176d747bc4982a9120599c1a36781cbc4",
+          "sha1": "f3841f9e9e60fc9e31ef0a3b086ecda1639c1010",
+          "md5": "ed4bd5ce6e1f4bedb0ed2eff66df3007"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "mandarina",
+          "module": "engine",
+          "version": {
+            "requires": "0.1.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "collision-0.1.1.jar",
+          "url": "collision-0.1.1.jar",
+          "size": 26103,
+          "sha512": "dabbec93570a46d7952ac6172cc174ab14e2badcb9ce42edd98ca0083582a35a65a17060a721841b40b40ee1af2bdc408628c569ee59c8b1dfd4e95c6678dcad",
+          "sha256": "459ef142b17e576d459d88009bae6dd176d747bc4982a9120599c1a36781cbc4",
+          "sha1": "f3841f9e9e60fc9e31ef0a3b086ecda1639c1010",
+          "md5": "ed4bd5ce6e1f4bedb0ed2eff66df3007"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "collision-0.1.1-sources.jar",
+          "url": "collision-0.1.1-sources.jar",
+          "size": 12435,
+          "sha512": "88e46533b63c3db2b5921a75ff247938ca681cc10d9a01c0b9abd37456107f2b6ce3df58d404ef742dbf1b6162b7074cecd9e86df612fa59cd2b15b3e93440ef",
+          "sha256": "a6f064942ac06423596daa1eb6d1c05f5497c0d0b126c4e368ff77169b241d48",
+          "sha1": "392a302976f881de3c1ffd8a6ec33bb45dcb1891",
+          "md5": "6b57f0964e311ea07355f048269940c9"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "collision-0.1.1-javadoc.jar",
+          "url": "collision-0.1.1-javadoc.jar",
+          "size": 126162,
+          "sha512": "7feace8ddc6e9613bea5a235d29ccb25f173f47adc4ee8c75c9de246585edede3eb6ec7489cb35cb06d0e8288fd9b08acf6f2402014b77550976f758cd5f6bfe",
+          "sha256": "aa5743cb2eded96bef871d8a827680eae33c0937739a03839f9551143c2c6529",
+          "sha1": "0925329975de78866de7a6586dbfb16a3756606d",
+          "md5": "33f6a4e91463a776017c896ad2a528e7"
+        }
+      ]
+    }
+  ]
+}
