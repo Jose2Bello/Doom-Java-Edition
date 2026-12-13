@@ -5,9 +5,8 @@ oleadas de enemigos, conseguir la mayor puntuación posible y dejar tus
 iniciales en la tabla de récords.
 
 El juego está construido sobre **Mandarina**, un motor 3D propio con bucle de
-módulos, ECS, colisión y UI. El repositorio es autocontenido: incluye los
-artefactos del motor en `maven/`, así que se puede compilar sin tener el motor
-en una carpeta aparte.
+módulos, ECS, colisión y UI. Los artefactos del motor están incluidos en
+`maven/`.
 
 ## Requisitos
 
@@ -62,12 +61,10 @@ El cursor se captura durante la partida y se libera en los menús.
   se mantiene siempre en **4:3** y se centra: si la ventana es más ancha
   aparecen bandas negras a los lados, y si es más alta también arriba y abajo.
 - El **HUD** imita la barra de estado del Doom clásico: munición, vida, puntos y
-  oleada, con biseles metálicos y números rojos grandes. No incluye la cara del
-  marine.
+  oleada, con biseles metálicos y números rojos grandes.
 - La escopeta, los menús y el HUD escalan con el tamaño del área 4:3.
 - El acabado incluye **scanlines**, **viñeta** y un **bisel arcade** dibujados
-  como capas de UI. No es un shader CRT real: no hay curvatura de pantalla ni
-  aberración cromática.
+  como capas de UI.
 
 ## Reglas y puntuación
 
@@ -190,11 +187,8 @@ Mandarina aporta:
 - colisión AABB/OBB, raycast y movimiento;
 - entrada por acciones.
 
-El juego usa una compilación parcheada de **render 0.1.2** que permite
-desactivar el overlay de métricas del motor en tiempo de ejecución. Es el único
-cambio respecto a Mandarina 0.1.1 y está versionado en `maven/`. Si el
-`settings.gradle` detecta el repositorio `../mandarina`, ese checkout debe
-incluir también el cambio de render 0.1.2.
+El juego usa **render 0.1.2** de Mandarina, incluido en `maven/`. El juego
+desactiva el overlay de métricas del motor y dibuja su propio HUD.
 
 El juego incluye todos sus assets: las texturas de enemigos, proyectiles,
 recogibles y la viñeta CRT se generan por código, y la escopeta usa una hoja de
@@ -228,16 +222,16 @@ render sin interactuar con el menú:
 JAVA_TOOL_OPTIONS='-Ddoom.autostart=true -Ddoom.frames=300' ./gradlew run
 ```
 
-## Limitaciones conocidas
+En Linux, la plataforma de ventana se puede fijar con `-Ddoom.platform=x11`,
+`-Ddoom.platform=wayland` o `-Ddoom.platform=native`; sin esa propiedad se usa
+la plataforma disponible.
 
-- Sin combo de puntuación.
-- Sin segunda arma: solo hay escopeta.
-- IA sencilla de persecución y disparo.
-- Una sola arena.
-- Sin modelos 3D: enemigos y escenario usan texturas procedurales y el arma,
-  una hoja de sprites.
-- El efecto CRT es una capa de UI (scanlines y viñeta), sin curvatura ni
-  aberración cromática.
+## Alcance actual
+
+- Una arena y una escopeta.
+- Enemigos con IA de persecución y disparo.
+- Puntuación por bajas y bonus de oleada.
+- Enemigos y escenario con texturas procedurales; arma con hoja de sprites.
 
 ## Créditos
 

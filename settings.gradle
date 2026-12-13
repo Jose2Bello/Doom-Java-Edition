@@ -1,7 +1,6 @@
 rootProject.name = 'doom-java-edition'
 
-// Durante el desarrollo, si el motor está al lado, se usa su código fuente.
-// En un clon limpio se usan los artefactos versionados en maven/.
+// Build compuesto opcional con el código fuente de Mandarina.
 if (file('../mandarina').exists()) {
     includeBuild('../mandarina')
 }

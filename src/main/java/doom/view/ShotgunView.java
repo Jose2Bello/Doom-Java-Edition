@@ -15,6 +15,8 @@ import mandarina.render.UiLayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 /**
  * Dibuja la escopeta en primera persona.
@@ -34,7 +36,8 @@ public final class ShotgunView implements FreeStep {
     private static final int[] FIRE_SEQUENCE = {1, 2, 3, 4, 5, 6, 0};
     private static final int[] RELOAD_SEQUENCE = {7, 8, 9, 4, 5, 6, 0};
 
-    private final List<TextureData> frames;
+    private final List<TextureData> frames = new ArrayList<>();
+    private final Supplier<TextureData> sheet;
     private final Vec4 tint = new Vec4(1f, 1f, 1f, 1f);
 
     private Ui ui;
@@ -43,14 +46,19 @@ public final class ShotgunView implements FreeStep {
     private ArcadeViewport viewport;
 
     /**
-     * @param sheet hoja de sprites de la escopeta
+     * Carga la hoja de sprites en {@link #onStart}, después de que exista la
+     * ventana. Así la inicialización de ImageIO/AWT queda separada de la
+     * creación de la ventana.
+     *
+     * @param sheet suministrador de la hoja de sprites
      */
-    public ShotgunView(TextureData sheet) {
-        this.frames = split(sheet);
+    public ShotgunView(Supplier<TextureData> sheet) {
+        this.sheet = Objects.requireNonNull(sheet, "sheet");
     }
 
     @Override
     public void onStart(EngineServices services) {
+        frames.addAll(split(sheet.get()));
         ui = services.require(Ui.class, "shotgun-view");
         weapon = services.require(Weapon.class, "shotgun-view");
         session = services.require(GameSession.class, "shotgun-view");
@@ -63,7 +71,7 @@ public final class ShotgunView implements FreeStep {
         if (state != GameState.PLAYING && state != GameState.PAUSED) {
             return;
         }
-        if (!viewport.ready()) {
+        if (!viewport.ready() || frames.isEmpty()) {
             return;
         }
 

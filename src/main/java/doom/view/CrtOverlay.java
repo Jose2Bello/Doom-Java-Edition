@@ -18,8 +18,7 @@ import static doom.view.GameTheme.HUD_LIGHT;
  * Acabado arcade sobre el área 4:3: bandas, scanlines, viñeta y bisel.
  *
  * <p>Corre en la prioridad 991, después del HUD y los menús, y pinta en la capa
- * {@link UiLayer#OVERLAY}. Todo el efecto se dibuja con primitivas de UI; no
- * necesita shaders ni framebuffers extra.</p>
+ * {@link UiLayer#OVERLAY}. El efecto se dibuja con primitivas de UI.</p>
  */
 @EngineModule(id = "crt-overlay", priority = 991, autoInstall = false)
 public final class CrtOverlay implements FreeStep {

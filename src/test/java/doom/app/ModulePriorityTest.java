@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Bloquea el orden de los módulos del bucle para evitar que el layout se
- * construya después de los módulos que lo leen (crash al cambiar a GAME_OVER).
+ * Comprueba el orden de ejecución de los módulos del bucle: entrada y estado,
+ * layouts, UI, HUD/menús y render.
  */
 class ModulePriorityTest {
 
