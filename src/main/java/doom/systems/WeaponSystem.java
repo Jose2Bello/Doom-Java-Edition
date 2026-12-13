@@ -5,8 +5,7 @@ import doom.app.GameState;
 import doom.audio.Audio;
 import doom.model.CollisionLayers;
 import doom.model.Enemy;
-import doom.model.Pickup;
-import doom.model.PickupFactory;
+import doom.model.LootDropper;
 import doom.model.Player;
 import doom.model.Weapon;
 import mandarina.collision.CollisionWorld;
@@ -24,7 +23,6 @@ import mandarina.render.Camera;
 import mandarina.render.TextureData;
 
 import java.util.Optional;
-import java.util.Random;
 
 /**
  * Disparo del jugador.
@@ -36,11 +34,7 @@ import java.util.Random;
 @EngineModule(id = "weapon", priority = 910, autoInstall = false)
 public final class WeaponSystem implements FreeStep {
 
-    private static final float DROP_CHANCE = 0.35f;
-
-    private final TextureData healthTexture;
-    private final TextureData ammoTexture;
-    private final Random random = new Random();
+    private final LootDropper lootDropper;
 
     private Camera camera;
     private Input input;
@@ -57,8 +51,7 @@ public final class WeaponSystem implements FreeStep {
      * @param ammoTexture   sprite de la caja de munición
      */
     public WeaponSystem(TextureData healthTexture, TextureData ammoTexture) {
-        this.healthTexture = healthTexture;
-        this.ammoTexture = ammoTexture;
+        this.lootDropper = new LootDropper(healthTexture, ammoTexture);
     }
 
     @Override
@@ -151,22 +144,9 @@ public final class WeaponSystem implements FreeStep {
             session.hitMarker(0.3f);
             world.destroy(target);
             play(Audio.Sound.DEATH);
-            dropPickup(position);
+            lootDropper.drop(world, position, player);
         } else {
             play(Audio.Sound.HIT);
-        }
-    }
-
-    private void dropPickup(Vec3 position) {
-        if (random.nextFloat() >= DROP_CHANCE) {
-            return;
-        }
-
-        boolean health = player.health() < 55f || random.nextFloat() < 0.4f;
-        if (health) {
-            PickupFactory.spawn(world, position, Pickup.Type.HEALTH, 25f, healthTexture);
-        } else {
-            PickupFactory.spawn(world, position, Pickup.Type.AMMO, 24f, ammoTexture);
         }
     }
 }
