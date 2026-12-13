@@ -35,7 +35,7 @@ class ModulePriorityTest {
     );
 
     @Test
-    void prioridadesEstrictamenteCrecientesEnOrdenDeEjecucion() {
+    void prioritiesAreStrictlyIncreasingInExecutionOrder() {
         for (int i = 1; i < ORDER.size(); i++) {
             Class<?> previous = ORDER.get(i - 1);
             Class<?> current = ORDER.get(i);
@@ -50,7 +50,7 @@ class ModulePriorityTest {
     }
 
     @Test
-    void gameCorreAntesQueLosLayouts() {
+    void gameRunsBeforeLayouts() {
         int game = priority(Game.class);
         int hudLayout = priority(HudLayout.class);
         int menuLayout = priority(MenuLayout.class);
