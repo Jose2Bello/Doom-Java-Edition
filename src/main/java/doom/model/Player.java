@@ -136,6 +136,21 @@ public final class Player {
     }
 
     /**
+     * Recupera vida sin pasar del maximo.
+     *
+     * @param amount puntos a recuperar
+     * @return {@code true} si se recupero algo
+     */
+    public boolean heal(float amount) {
+        if (!alive || amount <= 0) {
+            return false;
+        }
+        float antes = health;
+        health = Math.min(MAX_HEALTH, health + amount);
+        return health != antes;
+    }
+
+    /**
      * Avanza la ventana de invulnerabilidad.
      *
      * @param deltaSeconds tiempo del paso fijo

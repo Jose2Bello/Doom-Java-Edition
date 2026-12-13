@@ -1,31 +1,33 @@
 package doom.model;
 
 /**
- * Arma del jugador con cadencia, cargador y recarga.
+ * Arma del jugador con cadencia, cargador y reserva.
  *
- * <p>El cargador limita los disparos seguidos. Al vaciarse o al pulsar la tecla
- * de recarga, el arma queda bloqueada durante {@code reloadSeconds} y vuelve a
- * llenarse. La reserva es infinita en esta version.</p>
+ * <p>El cargador limita los disparos seguidos y la reserva limita cuantas veces
+ * se puede recargar. Al recargar se pasa municion de la reserva al cargador.</p>
  */
 public final class Weapon {
 
     private static final int CAPACIDAD = 12;
     private static final float RECARGA = 1.1f;
+    private static final int RESERVA_INICIAL = 60;
 
     private final float damage;
     private final float cooldown;
     private final float range;
     private final int capacity;
     private final float reloadSeconds;
+    private final int maxReserve;
 
     private int ammo;
+    private int reserve;
     private boolean reloading;
     private float timer;
     private float reloadTimer;
 
-    /** Crea el arma por defecto: 12 balas y 1,1 s de recarga. */
+    /** Crea el arma por defecto: 12 balas, 60 de reserva y 1,1 s de recarga. */
     public Weapon() {
-        this(25f, 0.18f, 40f, CAPACIDAD, RECARGA);
+        this(25f, 0.18f, 40f, CAPACIDAD, RECARGA, RESERVA_INICIAL);
     }
 
     /**
@@ -37,12 +39,27 @@ public final class Weapon {
      */
     public Weapon(float damage, float cooldown, float range,
             int capacity, float reloadSeconds) {
+        this(damage, cooldown, range, capacity, reloadSeconds, capacity * 5);
+    }
+
+    /**
+     * @param damage        dano por disparo
+     * @param cooldown      segundos entre disparos
+     * @param range         alcance maximo
+     * @param capacity      balas por cargador
+     * @param reloadSeconds segundos que tarda la recarga
+     * @param reserve       balas de reserva iniciales
+     */
+    public Weapon(float damage, float cooldown, float range,
+            int capacity, float reloadSeconds, int reserve) {
         this.damage = damage;
         this.cooldown = cooldown;
         this.range = range;
         this.capacity = Math.max(1, capacity);
         this.reloadSeconds = Math.max(0.1f, reloadSeconds);
         this.ammo = this.capacity;
+        this.reserve = Math.max(0, reserve);
+        this.maxReserve = Math.max(this.reserve, this.capacity * 5);
     }
 
     public float damage() {
@@ -61,6 +78,11 @@ public final class Weapon {
     /** @return capacidad del cargador */
     public int capacity() {
         return capacity;
+    }
+
+    /** @return balas de reserva */
+    public int reserve() {
+        return reserve;
     }
 
     /** @return {@code true} si se esta recargando */
@@ -94,7 +116,10 @@ public final class Weapon {
             reloadTimer -= deltaSeconds;
             if (reloadTimer <= 0f) {
                 reloading = false;
-                ammo = capacity;
+                int necesarias = capacity - ammo;
+                int disponibles = Math.min(necesarias, reserve);
+                ammo += disponibles;
+                reserve -= disponibles;
             }
         }
     }
@@ -108,12 +133,12 @@ public final class Weapon {
     }
 
     /**
-     * Empieza la recarga si hace falta.
+     * Empieza la recarga si hay balas en la reserva.
      *
      * @return {@code true} si se inicio
      */
     public boolean startReload() {
-        if (reloading || ammo >= capacity) {
+        if (reloading || ammo >= capacity || reserve <= 0) {
             return false;
         }
         reloading = true;
@@ -121,11 +146,27 @@ public final class Weapon {
         return true;
     }
 
-    /** Deja el arma lista y con el cargador lleno. */
+    /**
+     * Agrega municion a la reserva.
+     *
+     * @param balas balas a sumar
+     * @return {@code true} si se agrego algo
+     */
+    public boolean addReserve(int balas) {
+        if (balas <= 0) {
+            return false;
+        }
+        int antes = reserve;
+        reserve = Math.min(maxReserve, reserve + balas);
+        return reserve != antes;
+    }
+
+    /** Deja el arma lista, con cargador y reserva llenos. */
     public void reset() {
         timer = 0f;
         reloading = false;
         reloadTimer = 0f;
         ammo = capacity;
+        reserve = maxReserve;
     }
 }

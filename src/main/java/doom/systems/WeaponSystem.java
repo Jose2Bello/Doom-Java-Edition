@@ -2,7 +2,10 @@ package doom.systems;
 
 import doom.app.GameSession;
 import doom.app.GameState;
+import doom.audio.Audio;
 import doom.model.Enemy;
+import doom.model.Pickup;
+import doom.model.PickupFactory;
 import doom.model.Player;
 import doom.model.Weapon;
 import mandarina.collision.CollisionWorld;
@@ -17,8 +20,10 @@ import mandarina.input.Input;
 import mandarina.math.Transform;
 import mandarina.math.Vec3;
 import mandarina.render.Camera;
+import mandarina.render.TextureData;
 
 import java.util.Optional;
+import java.util.Random;
 
 /**
  * Disparo del jugador.
@@ -31,8 +36,12 @@ import java.util.Optional;
 public final class WeaponSystem implements FreeStep {
 
     private static final int WORLD_LAYER = 1;
+    private static final float PROBABILIDAD_SOLTAR = 0.35f;
 
     private final Weapon weapon = new Weapon();
+    private final TextureData texturaVida;
+    private final TextureData texturaMunicion;
+    private final Random azar = new Random();
 
     private Camera camera;
     private Input input;
@@ -40,7 +49,17 @@ public final class WeaponSystem implements FreeStep {
     private CollisionWorld collision;
     private GameSession session;
     private Player player;
+    private Audio audio;
     private int lastRunId = -1;
+
+    /**
+     * @param texturaVida     sprite del botiquin
+     * @param texturaMunicion sprite de la caja de municion
+     */
+    public WeaponSystem(TextureData texturaVida, TextureData texturaMunicion) {
+        this.texturaVida = texturaVida;
+        this.texturaMunicion = texturaMunicion;
+    }
 
     @Override
     public void onStart(EngineServices services) {
@@ -50,6 +69,7 @@ public final class WeaponSystem implements FreeStep {
         collision = services.require(CollisionWorld.class, "weapon");
         session = services.require(GameSession.class, "weapon");
         player = services.require(Player.class, "weapon");
+        audio = services.find(Audio.class).orElse(null);
         services.register(Weapon.class, weapon);
     }
 
@@ -65,18 +85,25 @@ public final class WeaponSystem implements FreeStep {
             return;
         }
 
-        if (input.wasPressed("reload")) {
-            weapon.startReload();
+        if (input.wasPressed("reload") && weapon.startReload()) {
+            sonar(Audio.Sound.RELOAD);
         }
 
         if (!weapon.canFire() || !input.wasPressed("shoot")) {
             return;
         }
         weapon.fire();
+        sonar(Audio.Sound.SHOOT);
         fire();
 
-        if (weapon.ammo() == 0) {
-            weapon.startReload();
+        if (weapon.ammo() == 0 && weapon.startReload()) {
+            sonar(Audio.Sound.RELOAD);
+        }
+    }
+
+    private void sonar(Audio.Sound sound) {
+        if (audio != null) {
+            audio.play(sound);
         }
     }
 
@@ -115,11 +142,30 @@ public final class WeaponSystem implements FreeStep {
         }
 
         session.hitMarker(0.15f);
+        Vec3 posicion = world.require(target, Transform.class).position;
+
         if (targetEnemy.receiveDamage(weapon.damage())) {
             session.addKill();
             session.addScore(targetEnemy.scoreValue());
             session.hitMarker(0.3f);
             world.destroy(target);
+            sonar(Audio.Sound.DEATH);
+            soltarRecogible(posicion);
+        } else {
+            sonar(Audio.Sound.HIT);
+        }
+    }
+
+    private void soltarRecogible(Vec3 posicion) {
+        if (azar.nextFloat() >= PROBABILIDAD_SOLTAR) {
+            return;
+        }
+
+        boolean vida = player.health() < 55f || azar.nextFloat() < 0.4f;
+        if (vida) {
+            PickupFactory.spawn(world, posicion, Pickup.Tipo.VIDA, 25f, texturaVida);
+        } else {
+            PickupFactory.spawn(world, posicion, Pickup.Tipo.MUNICION, 24f, texturaMunicion);
         }
     }
 }

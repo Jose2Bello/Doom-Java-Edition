@@ -72,6 +72,40 @@ class WeaponTest {
         arma.update(0.6f);
         assertFalse(arma.reloading());
         assertEquals(3, arma.ammo());
+        assertEquals(14, arma.reserve());
+    }
+
+    @Test
+    void laRecargaConsumeReserva() {
+        Weapon arma = new Weapon(25f, 0.2f, 40f, 3, 1f, 5);
+        arma.fire();
+        arma.fire();
+        arma.update(1f);
+        arma.update(1f);
+
+        assertTrue(arma.startReload());
+        arma.update(1.1f);
+
+        assertEquals(3, arma.ammo());
+        assertEquals(3, arma.reserve());
+    }
+
+    @Test
+    void sinReservaNoSePuedeRecargar() {
+        Weapon arma = new Weapon(25f, 0.2f, 40f, 2, 1f, 0);
+        arma.fire();
+
+        assertFalse(arma.startReload());
+    }
+
+    @Test
+    void laCajaDeMunicionAumentaLaReserva() {
+        Weapon arma = new Weapon(25f, 0.2f, 40f, 3, 1f, 5);
+        arma.fire();
+        arma.update(1f);
+
+        assertTrue(arma.addReserve(4));
+        assertEquals(9, arma.reserve());
     }
 
     @Test

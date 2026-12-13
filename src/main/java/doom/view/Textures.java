@@ -44,8 +44,7 @@ public final class Textures {
     }
 
     /** @return orbe pequeño para los proyectiles */
-    public static TextureData projectile() {
-        int side = 16;
+    public static TextureData projectile() {        int side = 16;
         byte[] rgba = new byte[side * side * 4];
         float center = (side - 1) * 0.5f;
 
@@ -66,6 +65,56 @@ public final class Textures {
             }
         }
         return new TextureData(side, side, rgba);
+    }
+
+    /** @return botiquin con una cruz verde */
+    public static TextureData healthPack() {
+        int lado = 32;
+        byte[] rgba = new byte[lado * lado * 4];
+
+        rect(rgba, lado, 0, 0, lado, lado, new Vec3(0.93f, 0.95f, 0.93f));
+        rect(rgba, lado, 0, 0, lado, 2, new Vec3(0.10f, 0.45f, 0.15f));
+        rect(rgba, lado, 0, lado - 2, lado, lado, new Vec3(0.10f, 0.45f, 0.15f));
+        rect(rgba, lado, 0, 0, 2, lado, new Vec3(0.10f, 0.45f, 0.15f));
+        rect(rgba, lado, lado - 2, 0, lado, lado, new Vec3(0.10f, 0.45f, 0.15f));
+
+        rect(rgba, lado, 13, 6, 19, 26, new Vec3(0.20f, 0.80f, 0.30f));
+        rect(rgba, lado, 6, 13, 26, 19, new Vec3(0.20f, 0.80f, 0.30f));
+
+        return new TextureData(lado, lado, rgba);
+    }
+
+    /** @return caja de municion amarilla */
+    public static TextureData ammoBox() {
+        int lado = 32;
+        byte[] rgba = new byte[lado * lado * 4];
+
+        rect(rgba, lado, 0, 0, lado, lado, new Vec3(0.78f, 0.62f, 0.16f));
+        rect(rgba, lado, 0, 0, lado, 4, new Vec3(0.90f, 0.76f, 0.24f));
+        rect(rgba, lado, 0, lado - 4, lado, lado, new Vec3(0.52f, 0.40f, 0.08f));
+
+        for (int x = 4; x < lado - 4; x += 8) {
+            rect(rgba, lado, x, 6, x + 3, lado - 6, new Vec3(0.42f, 0.32f, 0.06f));
+        }
+
+        return new TextureData(lado, lado, rgba);
+    }
+
+    private static void rect(byte[] rgba, int lado, int x0, int y0, int x1, int y1, Vec3 color) {
+        int desdeX = Math.max(0, x0);
+        int hastaX = Math.min(lado, x1);
+        int desdeY = Math.max(0, y0);
+        int hastaY = Math.min(lado, y1);
+
+        for (int y = desdeY; y < hastaY; y++) {
+            for (int x = desdeX; x < hastaX; x++) {
+                int indice = (y * lado + x) * 4;
+                rgba[indice] = channel(color.x());
+                rgba[indice + 1] = channel(color.y());
+                rgba[indice + 2] = channel(color.z());
+                rgba[indice + 3] = (byte) 255;
+            }
+        }
     }
 
     private static TextureData bruteFrame(int step) {

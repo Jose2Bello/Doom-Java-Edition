@@ -2,6 +2,7 @@ package doom.systems;
 
 import doom.app.GameSession;
 import doom.app.GameState;
+import doom.audio.Audio;
 import doom.model.Enemy;
 import doom.model.EnemyFactory;
 import doom.model.Level;
@@ -39,6 +40,7 @@ public final class WaveSystem implements EntitySystem {
     private final Random random;
 
     private GameSession session;
+    private Audio audio;
     private int lastRunId = -1;
     private boolean active;
     private int pendingBrutes;
@@ -66,6 +68,7 @@ public final class WaveSystem implements EntitySystem {
     @Override
     public void onStart(EngineServices services) {
         session = services.require(GameSession.class, "waves");
+        audio = services.find(Audio.class).orElse(null);
     }
 
     @Override
@@ -117,6 +120,9 @@ public final class WaveSystem implements EntitySystem {
         active = true;
         spawnTimer = 0;
         session.waveBanner(BANNER_TIME);
+        if (audio != null) {
+            audio.play(Audio.Sound.WAVE);
+        }
         EngineLog.info("waves", "oleada " + session.wave() + ": "
                 + pendingBrutes + " brutos, " + pendingShooters + " tiradores");
     }

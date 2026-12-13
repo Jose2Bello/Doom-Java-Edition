@@ -64,7 +64,7 @@ class GameSmokeTest {
         engine.install(new CollisionModule());
         engine.install(new PlayerSystem());
         engine.install(new PlayerLookSystem());
-        engine.install(new WeaponSystem());
+        engine.install(new WeaponSystem(Textures.healthPack(), Textures.ammoBox()));
         engine.install(new EnemySystem(Textures.projectile()));
         engine.install(new ProjectileSystem());
         engine.install(new WaveSystem(level, Textures.bruteFrames(),

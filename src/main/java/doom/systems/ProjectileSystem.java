@@ -2,6 +2,7 @@ package doom.systems;
 
 import doom.app.GameSession;
 import doom.app.GameState;
+import doom.audio.Audio;
 import doom.model.Player;
 import doom.model.Projectile;
 import mandarina.collision.CollisionWorld;
@@ -29,12 +30,14 @@ public final class ProjectileSystem implements EntitySystem {
     private CollisionWorld collision;
     private Player player;
     private GameSession session;
+    private Audio audio;
 
     @Override
     public void onStart(EngineServices services) {
         collision = services.require(CollisionWorld.class, "projectiles");
         player = services.require(Player.class, "projectiles");
         session = services.require(GameSession.class, "projectiles");
+        audio = services.find(Audio.class).orElse(null);
     }
 
     @Override
@@ -73,6 +76,9 @@ public final class ProjectileSystem implements EntitySystem {
             if (dx * dx + dy * dy + dz * dz <= HIT_RADIUS * HIT_RADIUS) {
                 if (player.receiveDamage(projectile.damage())) {
                     session.flashDamage(0.3f);
+                    if (audio != null) {
+                        audio.play(Audio.Sound.HURT);
+                    }
                 }
                 world.destroy(entity);
             }

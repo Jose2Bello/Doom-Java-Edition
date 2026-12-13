@@ -2,6 +2,7 @@ package doom.systems;
 
 import doom.app.GameSession;
 import doom.app.GameState;
+import doom.audio.Audio;
 import doom.model.Enemy;
 import doom.model.Player;
 import doom.model.Projectile;
@@ -52,6 +53,7 @@ public final class EnemySystem implements EntitySystem {
     private CollisionWorld collision;
     private Player player;
     private GameSession session;
+    private Audio audio;
 
     /**
      * @param projectileTexture sprite de los proyectiles
@@ -65,6 +67,7 @@ public final class EnemySystem implements EntitySystem {
         collision = services.require(CollisionWorld.class, "enemies");
         player = services.require(Player.class, "enemies");
         session = services.require(GameSession.class, "enemies");
+        audio = services.find(Audio.class).orElse(null);
     }
 
     @Override
@@ -173,6 +176,9 @@ public final class EnemySystem implements EntitySystem {
     private void damagePlayer(float amount) {
         if (player.receiveDamage(amount)) {
             session.flashDamage(0.3f);
+            if (audio != null) {
+                audio.play(Audio.Sound.HURT);
+            }
         }
     }
 }

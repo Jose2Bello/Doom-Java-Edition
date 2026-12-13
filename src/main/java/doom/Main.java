@@ -2,6 +2,7 @@ package doom;
 
 import doom.app.Game;
 import doom.app.GameSession;
+import doom.audio.Audio;
 import doom.input.GameControls;
 import doom.model.Level;
 import doom.model.Player;
@@ -9,6 +10,7 @@ import doom.score.BinaryScoreRepository;
 import doom.score.HighScoreTable;
 import doom.score.ScoreRepository;
 import doom.systems.EnemySystem;
+import doom.systems.PickupSystem;
 import doom.systems.PlayerLookSystem;
 import doom.systems.PlayerSystem;
 import doom.systems.ProjectileSystem;
@@ -78,6 +80,7 @@ public final class Main {
         engine.services().register(GameSession.class, session);
         engine.services().register(ScoreRepository.class, scoreRepository);
         engine.services().register(HighScoreTable.class, highScores);
+        engine.services().register(Audio.class, new Audio());
 
         InputMap input = GameControls.inputMap();
 
@@ -91,9 +94,10 @@ public final class Main {
 
         engine.install(new PlayerSystem());
         engine.install(new PlayerLookSystem());
-        engine.install(new WeaponSystem());
+        engine.install(new WeaponSystem(Textures.healthPack(), Textures.ammoBox()));
         engine.install(new EnemySystem(Textures.projectile()));
         engine.install(new ProjectileSystem());
+        engine.install(new PickupSystem());
         engine.install(new WaveSystem(level, Textures.bruteFrames(),
                 Textures.shooterFrames(), WAVE_SEED));
 
