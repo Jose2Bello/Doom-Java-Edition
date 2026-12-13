@@ -8,9 +8,10 @@ package doom.model;
  */
 public final class Weapon {
 
-    private static final int CAPACIDAD = 12;
-    private static final float RECARGA = 1.1f;
-    private static final int RESERVA_INICIAL = 60;
+    private static final int CAPACIDAD = 6;
+    private static final float RECARGA = 1.6f;
+    private static final int RESERVA_INICIAL = 30;
+    private static final float ANIMACION_DISPARO = 0.45f;
 
     private final float damage;
     private final float cooldown;
@@ -24,10 +25,11 @@ public final class Weapon {
     private boolean reloading;
     private float timer;
     private float reloadTimer;
+    private float fireAnim;
 
-    /** Crea el arma por defecto: 12 balas, 60 de reserva y 1,1 s de recarga. */
+    /** Crea la escopeta por defecto: 6 cartuchos, 30 de reserva y 1,6 s de recarga. */
     public Weapon() {
-        this(25f, 0.18f, 40f, CAPACIDAD, RECARGA, RESERVA_INICIAL);
+        this(70f, 0.8f, 30f, CAPACIDAD, RECARGA, RESERVA_INICIAL);
     }
 
     /**
@@ -98,6 +100,19 @@ public final class Weapon {
         return 1f - Math.max(0f, reloadTimer) / reloadSeconds;
     }
 
+    /** @return {@code true} si esta en la animacion de disparo */
+    public boolean firing() {
+        return fireAnim > 0f;
+    }
+
+    /** @return progreso de la animacion de disparo, de 0 a 1 */
+    public float fireAnimProgress() {
+        if (fireAnim <= 0f) {
+            return 1f;
+        }
+        return 1f - fireAnim / ANIMACION_DISPARO;
+    }
+
     /** @return {@code true} si puede disparar ahora mismo */
     public boolean canFire() {
         return !reloading && ammo > 0 && timer <= 0f;
@@ -111,6 +126,7 @@ public final class Weapon {
             return;
         }
         timer = Math.max(0f, timer - deltaSeconds);
+        fireAnim = Math.max(0f, fireAnim - deltaSeconds);
 
         if (reloading) {
             reloadTimer -= deltaSeconds;
@@ -130,6 +146,7 @@ public final class Weapon {
             ammo--;
         }
         timer = cooldown;
+        fireAnim = ANIMACION_DISPARO;
     }
 
     /**
@@ -166,6 +183,7 @@ public final class Weapon {
         timer = 0f;
         reloading = false;
         reloadTimer = 0f;
+        fireAnim = 0f;
         ammo = capacity;
         reserve = maxReserve;
     }

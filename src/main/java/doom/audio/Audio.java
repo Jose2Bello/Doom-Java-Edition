@@ -20,6 +20,7 @@ public final class Audio {
     /** Efectos disponibles. */
     public enum Sound {
         SHOOT,
+        BLAST,
         HIT,
         DEATH,
         HURT,
@@ -82,6 +83,12 @@ public final class Audio {
                 hasta = 180f;
                 duracion = 0.09f;
                 ruido = 0.25f;
+            }
+            case BLAST -> {
+                desde = 220f;
+                hasta = 55f;
+                duracion = 0.28f;
+                ruido = 0.75f;
             }
             case HIT -> {
                 desde = 240f;

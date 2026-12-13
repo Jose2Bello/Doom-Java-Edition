@@ -93,7 +93,7 @@ public final class WeaponSystem implements FreeStep {
             return;
         }
         weapon.fire();
-        sonar(Audio.Sound.SHOOT);
+        sonar(Audio.Sound.BLAST);
         fire();
 
         if (weapon.ammo() == 0 && weapon.startReload()) {

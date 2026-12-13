@@ -117,6 +117,17 @@ class WeaponTest {
     }
 
     @Test
+    void dispararActivaLaAnimacionDeDisparo() {
+        Weapon arma = arma();
+
+        arma.fire();
+        assertTrue(arma.firing());
+
+        arma.update(0.5f);
+        assertFalse(arma.firing());
+    }
+
+    @Test
     void reiniciarDejaElArmaLista() {
         Weapon arma = arma();
         arma.fire();
