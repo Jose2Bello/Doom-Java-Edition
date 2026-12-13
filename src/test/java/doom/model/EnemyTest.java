@@ -51,5 +51,12 @@ class EnemyTest {
     @Test
     void centerRaisesTheGroundPointToTheBody() {
         assertEquals(new Vec3(2, 0.8f, 3), Enemy.center(new Vec3(2, 0, 3)));
+        assertEquals(new Vec3(2, 2.8f, 3), Enemy.center(new Vec3(2, 2, 3)));
+    }
+
+    @Test
+    void groundOfUndoesTheBodyOffset() {
+        assertEquals(new Vec3(2, 0, 3), Enemy.groundOf(new Vec3(2, 0.8f, 3)));
+        assertEquals(new Vec3(2, 2, 3), Enemy.groundOf(new Vec3(2, 2.8f, 3)));
     }
 }

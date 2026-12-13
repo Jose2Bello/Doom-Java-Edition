@@ -26,11 +26,13 @@ import mandarina.render.TextureData;
 import java.util.Optional;
 
 /**
- * Disparo del jugador.
+ * Disparo del jugador y culatazo de emergencia.
  *
  * <p>El rayo sale de la cámara y se detiene en la pared más cercana. Los
  * enemigos se prueban contra una esfera generosa alrededor de su centro para
- * que apuntar sea cómodo sin depender de sus colliders.</p>
+ * que apuntar sea cómodo sin depender de sus colliders. Cuando no queda
+ * ninguna bala, el clic ejecuta un culatazo corto para que el jugador nunca
+ * quede totalmente indefenso.</p>
  */
 @EngineModule(id = "weapon", priority = 910, autoInstall = false)
 public final class WeaponSystem implements FreeStep {
@@ -71,6 +73,7 @@ public final class WeaponSystem implements FreeStep {
     public void onFrame(FrameContext frame) {
         if (session.runId() != lastRunId) {
             weapon.reset();
+            lootDropper.reset();
             lastRunId = session.runId();
         }
         weapon.update((float) frame.frameDeltaSeconds());
@@ -83,24 +86,38 @@ public final class WeaponSystem implements FreeStep {
             sounds.play(Sound.RELOAD);
         }
 
-        if (!weapon.canFire() || !input.wasPressed("shoot")) {
+        if (!input.wasPressed("shoot")) {
             return;
         }
-        weapon.fire();
-        sounds.play(Sound.BLAST);
-        fire();
 
-        if (weapon.ammo() == 0 && weapon.startReload()) {
+        if (weapon.canFire()) {
+            weapon.fire();
+            sounds.play(Sound.BLAST);
+            fire(weapon.damage(), weapon.range());
+            if (weapon.ammo() == 0 && weapon.startReload()) {
+                sounds.play(Sound.RELOAD);
+            }
+            return;
+        }
+
+        if (weapon.ammo() == 0 && weapon.reserve() > 0 && !weapon.reloading()
+                && weapon.startReload()) {
             sounds.play(Sound.RELOAD);
+            return;
+        }
+
+        if (weapon.melee()) {
+            sounds.play(Sound.MELEE);
+            fire(Weapon.MELEE_DAMAGE, Weapon.MELEE_RANGE);
         }
     }
 
-    private void fire() {
+    private void fire(float damage, float range) {
         Vec3 origin = camera.position();
         Vec3 direction = camera.forward().normalize();
-        Optional<RayHit> wall = collision.raycast(origin, direction, weapon.range(),
+        Optional<RayHit> wall = collision.raycast(origin, direction, range,
                 CollisionLayers.WORLD);
-        float wallDistance = wall.map(RayHit::distance).orElse(weapon.range());
+        float wallDistance = wall.map(RayHit::distance).orElse(range);
 
         Entity target = null;
         Enemy targetEnemy = null;
@@ -133,15 +150,22 @@ public final class WeaponSystem implements FreeStep {
         session.hitMarker(0.15f);
         Vec3 position = world.require(target, Transform.class).position;
 
-        if (targetEnemy.receiveDamage(weapon.damage())) {
+        if (targetEnemy.receiveDamage(damage)) {
             session.addKill();
             session.addScore(targetEnemy.scoreValue());
             session.hitMarker(0.3f);
             world.destroy(target);
             sounds.play(Sound.DEATH);
-            lootDropper.drop(world, position, player);
+            lootDropper.drop(world, dropPoint(position), player, weapon);
         } else {
             sounds.play(Sound.HIT);
         }
+    }
+
+    private Vec3 dropPoint(Vec3 enemyCenter) {
+        Vec3 origin = enemyCenter.add(new Vec3(0f, 0.2f, 0f));
+        Optional<RayHit> floor = collision.raycast(origin, new Vec3(0f, -1f, 0f),
+                20f, CollisionLayers.WORLD);
+        return floor.map(RayHit::point).orElseGet(() -> Enemy.groundOf(enemyCenter));
     }
 }

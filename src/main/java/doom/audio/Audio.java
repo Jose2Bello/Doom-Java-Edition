@@ -1,26 +1,35 @@
 package doom.audio;
 
+import mandarina.core.EngineLog;
+
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
+import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineEvent;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Sonidos del juego sintetizados en memoria.
+ * Sonidos del juego.
  *
- * <p>No hay archivos WAV ni dependencias: cada efecto se genera como PCM de
- * 16 bits mono y se reproduce con {@link Clip}. Si la máquina no tiene salida de
- * audio, el sistema se desactiva en silencio.</p>
+ * <p>Los efectos cortos se sintetizan en memoria y los sonidos de los enemigos
+ * se cargan de WAV incluidos en el classpath. Todo se reproduce con {@link Clip}.
+ * Si la máquina no tiene salida de audio, el sistema se desactiva en silencio.</p>
  */
 public final class Audio implements SoundPlayer {
 
     private static final int RATE = 22050;
     private static final int MAX_CLIPS = 8;
+    private static final float CHIPI_LOOP_GAIN_DB = -8f;
+    private static final float MUSIC_LOOP_GAIN_DB = -2f;
 
     private final Map<Sound, byte[]> cache = new EnumMap<>(Sound.class);
+    private final Map<String, Clip> loops = new ConcurrentHashMap<>();
     private final AtomicInteger activeClips = new AtomicInteger();
 
     private volatile boolean enabled = true;
@@ -55,12 +64,63 @@ public final class Audio implements SoundPlayer {
         }
     }
 
+    @Override
+    public void playLoop(Sound sound, String key) {
+        if (!enabled || sound == null || key == null || loops.containsKey(key)) {
+            return;
+        }
+        Clip clip = null;
+        try {
+            byte[] wav = cache.computeIfAbsent(sound, this::synthesize);
+            clip = AudioSystem.getClip();
+            clip.open(AudioSystem.getAudioInputStream(new ByteArrayInputStream(wav)));
+            if (sound == Sound.CHIPI) {
+                setGain(clip, CHIPI_LOOP_GAIN_DB);
+            } else if (sound == Sound.MUSIC) {
+                setGain(clip, MUSIC_LOOP_GAIN_DB);
+            }
+            loops.put(key, clip);
+            clip.loop(Clip.LOOP_CONTINUOUSLY);
+        } catch (Exception e) {
+            if (clip != null) {
+                loops.remove(key);
+                clip.close();
+            }
+            enabled = false;
+        }
+    }
+
+    @Override
+    public void stopLoop(String key) {
+        if (key == null) {
+            return;
+        }
+        Clip clip = loops.remove(key);
+        if (clip != null) {
+            try {
+                clip.stop();
+                clip.flush();
+                clip.close();
+            } catch (RuntimeException ignored) {
+                // La línea ya estaba cerrada.
+            }
+        }
+    }
+
     /** @return {@code true} si hay salida de audio disponible */
     public boolean enabled() {
         return enabled;
     }
 
     private byte[] synthesize(Sound sound) {
+        if (sound == Sound.HISS) {
+            return synthesizeHiss();
+        }
+        String resource = sound.resourcePath();
+        if (resource != null) {
+            return loadResource(resource);
+        }
+
         float from;
         float to;
         float duration;
@@ -78,6 +138,12 @@ public final class Audio implements SoundPlayer {
                 to = 55f;
                 duration = 0.28f;
                 noise = 0.75f;
+            }
+            case MELEE -> {
+                from = 150f;
+                to = 55f;
+                duration = 0.12f;
+                noise = 0.45f;
             }
             case HIT -> {
                 from = 240f;
@@ -142,6 +208,57 @@ public final class Audio implements SoundPlayer {
         }
 
         return wav(pcm);
+    }
+
+    private byte[] synthesizeHiss() {
+        float duration = 1.15f;
+        int samples = Math.max(1, (int) (RATE * duration));
+        byte[] pcm = new byte[samples * 2];
+        java.util.Random random = new java.util.Random(90210);
+        float previousNoise = 0f;
+
+        for (int i = 0; i < samples; i++) {
+            float progress = i / (float) samples;
+            float envelope = (float) Math.sin(Math.PI * Math.min(1f, progress * 1.03f));
+            float noise = random.nextFloat() * 2f - 1f;
+            float highPass = noise - previousNoise;
+            previousNoise = noise;
+            float rasp = (float) Math.sin(2 * Math.PI * 170 * i / (float) RATE) * 0.12f;
+            float signal = (highPass * 0.55f + rasp) * envelope * 0.65f;
+            signal = Math.max(-1f, Math.min(1f, signal));
+
+            short value = (short) (signal * Short.MAX_VALUE);
+            pcm[i * 2] = (byte) (value & 0xFF);
+            pcm[i * 2 + 1] = (byte) ((value >> 8) & 0xFF);
+        }
+
+        return wav(pcm);
+    }
+
+    private static byte[] loadResource(String path) {
+        try (InputStream input = Audio.class.getClassLoader().getResourceAsStream(path)) {
+            if (input == null) {
+                throw new IOException("recurso no encontrado");
+            }
+            return input.readAllBytes();
+        } catch (IOException e) {
+            EngineLog.warn("audio", "no se pudo cargar '" + path + "': " + e.getMessage());
+            return silentWav(0.05f);
+        }
+    }
+
+    private static void setGain(Clip clip, float decibels) {
+        try {
+            FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+            gain.setValue(decibels);
+        } catch (IllegalArgumentException ignored) {
+            // El dispositivo no expone control de ganancia.
+        }
+    }
+
+    private static byte[] silentWav(float duration) {
+        int samples = Math.max(1, (int) (RATE * duration));
+        return wav(new byte[samples * 2]);
     }
 
     private static byte[] wav(byte[] pcm) {

@@ -89,7 +89,7 @@ class GameSmokeTest {
             int enemies = engine.world().query(Enemy.class).size();
 
             var testEnemy = EnemyFactory.spawn(engine.world(), Enemy.brute(0f),
-                    new Vec3(player.position().x(), 0f, player.position().z() + 2f),
+                    new Vec3(player.position().x(), 0f, player.position().z() - 2f),
                     Textures.bruteFrames(), 1f);
             Enemy enemyState = engine.world().require(testEnemy, Enemy.class);
             enemyState.receiveDamage(70f);

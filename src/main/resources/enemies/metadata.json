@@ -1,0 +1,43 @@
+{
+  "canvas": 192,
+  "enemies": {
+    "evil-larry": {
+      "sheet": "idle.png",
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 1,
+      "visual": [
+        1.45,
+        1.75
+      ]
+    },
+    "chipi-chipi": {
+      "sheet": "chipi.png",
+      "frames": 14,
+      "columns": 7,
+      "rows": 2,
+      "fps": 16,
+      "visual": [
+        1.35,
+        1.5
+      ]
+    },
+    "exploding-cat": {
+      "sheet": "cat.png",
+      "frames": 34,
+      "columns": 8,
+      "rows": 5,
+      "fps": 20,
+      "visual": [
+        1.45,
+        1.55
+      ],
+      "explosion_sheet": "explosion.png",
+      "explosion_frames": 20,
+      "explosion_columns": 5,
+      "explosion_rows": 4,
+      "explosion_fps": 22
+    }
+  }
+}

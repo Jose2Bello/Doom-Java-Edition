@@ -93,6 +93,7 @@ public final class Game implements FreeStep {
         Vec3 spawn = level.build(world);
         collision.rebuild();
         player.reset(spawn);
+        player.yaw(level.spawnYaw());
         session.startRun();
         syncEngine();
         EngineLog.info("game", "nueva partida");

@@ -59,12 +59,13 @@ public final class PickupSystem implements EntitySystem {
 
             transform.position = new Vec3(
                     transform.position.x(),
-                    0.45f + (float) Math.sin(elapsed * 3f + transform.position.x()) * 0.07f,
+                    pickup.baseY() + (float) Math.sin(elapsed * 3f + transform.position.x()) * 0.07f,
                     transform.position.z());
 
             float dx = transform.position.x() - target.x();
             float dz = transform.position.z() - target.z();
-            if (dx * dx + dz * dz > RADIUS * RADIUS) {
+            float dy = transform.position.y() - (target.y() - 0.45f);
+            if (Math.abs(dy) > 1.2f || dx * dx + dz * dz > RADIUS * RADIUS) {
                 continue;
             }
 
@@ -72,7 +73,7 @@ public final class PickupSystem implements EntitySystem {
             if (pickup.type() == Pickup.Type.HEALTH) {
                 used = player.heal(pickup.amount());
             } else {
-                used = weapon.addReserve((int) pickup.amount());
+                used = weapon.addAmmo((int) pickup.amount());
             }
 
             if (used) {
