@@ -27,7 +27,7 @@ public final class ShotgunView implements FreeStep {
 
     private static final int ANCHO_FOTOGRAMA = 128;
     private static final int ALTO_FOTOGRAMA = 144;
-    private static final float ESCALA = 3f;
+    private static final float ESCALA = 4f;
 
     private static final int[] SECUENCIA_DISPARO = {1, 2, 3, 4, 5, 6, 0};
     private static final int[] SECUENCIA_RECARGA = {7, 8, 9, 4, 5, 6, 0};
