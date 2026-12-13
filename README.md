@@ -157,13 +157,15 @@ Detalles:
 src/main/java/doom/
   Main.java              cableado de la aplicación
   app/                   estado, sesión y máquina de estados
-  audio/                 efectos de sonido sintetizados
+  audio/                 efectos, música y clips WAV
   model/                 jugador, enemigos, nivel, armas, recogibles y proyectiles
   systems/               movimiento, combate, IA, recogida y oleadas
   view/                  HUD, menús, layout, texturas y vista del arma
   score/                 tabla de puntuaciones binaria
   input/                 acciones del juego
 ```
+
+Los GIF/WebP de origen de los enemigos están en `docs/assets/original/`.
 
 ## Arquitectura
 
@@ -282,6 +284,9 @@ la plataforma disponible.
 ## Créditos
 
 Proyecto desarrollado para la asignatura de Programación Orientada a Objetos.
+
+**Integrantes:** José Bello y Cebrián Iriarte.
+
 Motor: **Mandarina**.
 
 Efectos de sonido de los enemigos: clips de YouTube enlazados en
