@@ -17,22 +17,22 @@ import mandarina.math.Transform;
 import mandarina.math.Vec3;
 
 /**
- * Recogida de botiquines y cajas de municion.
+ * Recogida de botiquines y cajas de munición.
  *
  * <p>Los recogibles flotan con un movimiento suave y desaparecen al acercarse el
- * jugador. La vida se limita al maximo y la municion pasa a la reserva del
+ * jugador. La vida se limita al máximo y la munición pasa a la reserva del
  * arma.</p>
  */
 @EngineModule(id = "pickups", priority = 928, autoInstall = false)
 public final class PickupSystem implements EntitySystem {
 
-    private static final float RADIO = 0.95f;
+    private static final float RADIUS = 0.95f;
 
     private Player player;
     private Weapon weapon;
     private GameSession session;
     private Audio audio;
-    private float tiempo;
+    private float elapsed;
 
     @Override
     public void onStart(EngineServices services) {
@@ -49,33 +49,33 @@ public final class PickupSystem implements EntitySystem {
         }
 
         float dt = (float) step.deltaSeconds();
-        tiempo += dt;
-        Vec3 objetivo = player.position();
+        elapsed += dt;
+        Vec3 target = player.position();
 
-        for (Entity entidad : world.query(Transform.class, Pickup.class)) {
-            Transform transform = world.require(entidad, Transform.class);
-            Pickup pickup = world.require(entidad, Pickup.class);
+        for (Entity entity : world.query(Transform.class, Pickup.class)) {
+            Transform transform = world.require(entity, Transform.class);
+            Pickup pickup = world.require(entity, Pickup.class);
 
             transform.position = new Vec3(
                     transform.position.x(),
-                    0.45f + (float) Math.sin(tiempo * 3f + transform.position.x()) * 0.07f,
+                    0.45f + (float) Math.sin(elapsed * 3f + transform.position.x()) * 0.07f,
                     transform.position.z());
 
-            float dx = transform.position.x() - objetivo.x();
-            float dz = transform.position.z() - objetivo.z();
-            if (dx * dx + dz * dz > RADIO * RADIO) {
+            float dx = transform.position.x() - target.x();
+            float dz = transform.position.z() - target.z();
+            if (dx * dx + dz * dz > RADIUS * RADIUS) {
                 continue;
             }
 
-            boolean usado;
-            if (pickup.tipo() == Pickup.Tipo.VIDA) {
-                usado = player.heal(pickup.cantidad());
+            boolean used;
+            if (pickup.type() == Pickup.Type.HEALTH) {
+                used = player.heal(pickup.amount());
             } else {
-                usado = weapon.addReserve((int) pickup.cantidad());
+                used = weapon.addReserve((int) pickup.amount());
             }
 
-            if (usado) {
-                world.destroy(entidad);
+            if (used) {
+                world.destroy(entity);
                 if (audio != null) {
                     audio.play(Audio.Sound.PICKUP);
                 }

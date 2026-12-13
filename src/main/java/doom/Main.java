@@ -6,6 +6,7 @@ import doom.audio.Audio;
 import doom.input.GameControls;
 import doom.model.Level;
 import doom.model.Player;
+import doom.model.Weapon;
 import doom.score.BinaryScoreRepository;
 import doom.score.HighScoreTable;
 import doom.score.ScoreRepository;
@@ -70,6 +71,7 @@ public final class Main {
         Level level = new Level();
         Vec3 spawn = level.build(engine.world());
         Player player = new Player(spawn);
+        Weapon weapon = new Weapon();
         GameSession session = new GameSession();
         BinaryScoreRepository scoreRepository = new BinaryScoreRepository();
         HighScoreTable highScores = new HighScoreTable(scoreRepository);
@@ -80,6 +82,7 @@ public final class Main {
         engine.services().register(UiLayout.class, new UiLayout());
         engine.services().register(Level.class, level);
         engine.services().register(Player.class, player);
+        engine.services().register(Weapon.class, weapon);
         engine.services().register(GameSession.class, session);
         engine.services().register(ScoreRepository.class, scoreRepository);
         engine.services().register(HighScoreTable.class, highScores);

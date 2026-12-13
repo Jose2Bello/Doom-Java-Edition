@@ -3,6 +3,7 @@ package doom.systems;
 import doom.app.GameSession;
 import doom.app.GameState;
 import doom.audio.Audio;
+import doom.model.CollisionLayers;
 import doom.model.Enemy;
 import doom.model.Player;
 import doom.model.Projectile;
@@ -36,11 +37,10 @@ import java.util.Optional;
 @EngineModule(id = "enemies", priority = 920, autoInstall = false)
 public final class EnemySystem implements EntitySystem {
 
-    private static final int WORLD_LAYER = 1;
     private static final Aabb BODY = Aabb.fromCenter(Vec3.ZERO, new Vec3(0.4f, 0.8f, 0.4f));
     private static final MoveSettings MOVE = MoveSettings.builder()
             .maxSubstep(0.2f)
-            .layerMask(WORLD_LAYER)
+            .layerMask(CollisionLayers.WORLD)
             .build();
 
     private static final float MIN_DISTANCE = 3f;
@@ -149,7 +149,8 @@ public final class EnemySystem implements EntitySystem {
             return true;
         }
         Optional<?> hit = collision.raycast(
-                eye, delta.normalize(), Math.max(0.1f, distance - 0.4f), WORLD_LAYER);
+                eye, delta.normalize(), Math.max(0.1f, distance - 0.4f),
+                CollisionLayers.WORLD);
         return hit.isEmpty();
     }
 

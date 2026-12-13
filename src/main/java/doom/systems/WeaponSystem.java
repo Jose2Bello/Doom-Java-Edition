@@ -3,6 +3,7 @@ package doom.systems;
 import doom.app.GameSession;
 import doom.app.GameState;
 import doom.audio.Audio;
+import doom.model.CollisionLayers;
 import doom.model.Enemy;
 import doom.model.Pickup;
 import doom.model.PickupFactory;
@@ -35,13 +36,11 @@ import java.util.Random;
 @EngineModule(id = "weapon", priority = 910, autoInstall = false)
 public final class WeaponSystem implements FreeStep {
 
-    private static final int WORLD_LAYER = 1;
-    private static final float PROBABILIDAD_SOLTAR = 0.35f;
+    private static final float DROP_CHANCE = 0.35f;
 
-    private final Weapon weapon = new Weapon();
-    private final TextureData texturaVida;
-    private final TextureData texturaMunicion;
-    private final Random azar = new Random();
+    private final TextureData healthTexture;
+    private final TextureData ammoTexture;
+    private final Random random = new Random();
 
     private Camera camera;
     private Input input;
@@ -49,16 +48,17 @@ public final class WeaponSystem implements FreeStep {
     private CollisionWorld collision;
     private GameSession session;
     private Player player;
+    private Weapon weapon;
     private Audio audio;
     private int lastRunId = -1;
 
     /**
-     * @param texturaVida     sprite del botiquin
-     * @param texturaMunicion sprite de la caja de municion
+     * @param healthTexture sprite del botiquín
+     * @param ammoTexture   sprite de la caja de munición
      */
-    public WeaponSystem(TextureData texturaVida, TextureData texturaMunicion) {
-        this.texturaVida = texturaVida;
-        this.texturaMunicion = texturaMunicion;
+    public WeaponSystem(TextureData healthTexture, TextureData ammoTexture) {
+        this.healthTexture = healthTexture;
+        this.ammoTexture = ammoTexture;
     }
 
     @Override
@@ -69,8 +69,8 @@ public final class WeaponSystem implements FreeStep {
         collision = services.require(CollisionWorld.class, "weapon");
         session = services.require(GameSession.class, "weapon");
         player = services.require(Player.class, "weapon");
+        weapon = services.require(Weapon.class, "weapon");
         audio = services.find(Audio.class).orElse(null);
-        services.register(Weapon.class, weapon);
     }
 
     @Override
@@ -86,22 +86,22 @@ public final class WeaponSystem implements FreeStep {
         }
 
         if (input.wasPressed("reload") && weapon.startReload()) {
-            sonar(Audio.Sound.RELOAD);
+            play(Audio.Sound.RELOAD);
         }
 
         if (!weapon.canFire() || !input.wasPressed("shoot")) {
             return;
         }
         weapon.fire();
-        sonar(Audio.Sound.BLAST);
+        play(Audio.Sound.BLAST);
         fire();
 
         if (weapon.ammo() == 0 && weapon.startReload()) {
-            sonar(Audio.Sound.RELOAD);
+            play(Audio.Sound.RELOAD);
         }
     }
 
-    private void sonar(Audio.Sound sound) {
+    private void play(Audio.Sound sound) {
         if (audio != null) {
             audio.play(sound);
         }
@@ -110,7 +110,8 @@ public final class WeaponSystem implements FreeStep {
     private void fire() {
         Vec3 origin = camera.position();
         Vec3 direction = camera.forward().normalize();
-        Optional<RayHit> wall = collision.raycast(origin, direction, weapon.range(), WORLD_LAYER);
+        Optional<RayHit> wall = collision.raycast(origin, direction, weapon.range(),
+                CollisionLayers.WORLD);
         float wallDistance = wall.map(RayHit::distance).orElse(weapon.range());
 
         Entity target = null;
@@ -142,30 +143,30 @@ public final class WeaponSystem implements FreeStep {
         }
 
         session.hitMarker(0.15f);
-        Vec3 posicion = world.require(target, Transform.class).position;
+        Vec3 position = world.require(target, Transform.class).position;
 
         if (targetEnemy.receiveDamage(weapon.damage())) {
             session.addKill();
             session.addScore(targetEnemy.scoreValue());
             session.hitMarker(0.3f);
             world.destroy(target);
-            sonar(Audio.Sound.DEATH);
-            soltarRecogible(posicion);
+            play(Audio.Sound.DEATH);
+            dropPickup(position);
         } else {
-            sonar(Audio.Sound.HIT);
+            play(Audio.Sound.HIT);
         }
     }
 
-    private void soltarRecogible(Vec3 posicion) {
-        if (azar.nextFloat() >= PROBABILIDAD_SOLTAR) {
+    private void dropPickup(Vec3 position) {
+        if (random.nextFloat() >= DROP_CHANCE) {
             return;
         }
 
-        boolean vida = player.health() < 55f || azar.nextFloat() < 0.4f;
-        if (vida) {
-            PickupFactory.spawn(world, posicion, Pickup.Tipo.VIDA, 25f, texturaVida);
+        boolean health = player.health() < 55f || random.nextFloat() < 0.4f;
+        if (health) {
+            PickupFactory.spawn(world, position, Pickup.Type.HEALTH, 25f, healthTexture);
         } else {
-            PickupFactory.spawn(world, posicion, Pickup.Tipo.MUNICION, 24f, texturaMunicion);
+            PickupFactory.spawn(world, position, Pickup.Type.AMMO, 24f, ammoTexture);
         }
     }
 }

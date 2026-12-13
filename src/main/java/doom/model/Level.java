@@ -46,7 +46,6 @@ public final class Level {
     };
 
     private static final float WALL_HEIGHT = 3f;
-    private static final int WORLD_LAYER = 1;
     private static final Vec3 WALL_COLOR = new Vec3(0.55f, 0.34f, 0.30f);
     private static final Vec3 FLOOR_COLOR = new Vec3(0.42f, 0.42f, 0.45f);
     private static final Vec3 CEILING_COLOR = new Vec3(0.22f, 0.22f, 0.26f);
@@ -136,6 +135,6 @@ public final class Level {
         world.add(entity, new MatrixTransform(
                 Mat4.translation(position).multiply(Mat4.scale(scale))));
         world.add(entity, new MeshRenderer(color));
-        world.add(entity, new BoxCollider(CUBE, WORLD_LAYER));
+        world.add(entity, new BoxCollider(CUBE, CollisionLayers.WORLD));
     }
 }

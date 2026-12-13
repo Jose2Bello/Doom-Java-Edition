@@ -8,135 +8,150 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WeaponTest {
 
-    private Weapon arma() {
+    private Weapon weapon() {
         return new Weapon(25f, 0.2f, 40f, 3, 1f);
     }
 
     @Test
-    void empiezaConElCargadorLleno() {
-        Weapon arma = arma();
+    void startsWithFullMagazine() {
+        Weapon weapon = weapon();
 
-        assertEquals(3, arma.ammo());
-        assertEquals(3, arma.capacity());
-        assertTrue(arma.canFire());
+        assertEquals(3, weapon.ammo());
+        assertEquals(3, weapon.capacity());
+        assertTrue(weapon.canFire());
     }
 
     @Test
-    void dispararConsumeUnaBala() {
-        Weapon arma = arma();
+    void firingConsumesOneRound() {
+        Weapon weapon = weapon();
 
-        arma.fire();
+        weapon.fire();
 
-        assertEquals(2, arma.ammo());
-        assertFalse(arma.canFire());
+        assertEquals(2, weapon.ammo());
+        assertFalse(weapon.canFire());
     }
 
     @Test
-    void elEnfriamientoBloqueaElSiguienteDisparo() {
-        Weapon arma = arma();
+    void cooldownBlocksNextShot() {
+        Weapon weapon = weapon();
 
-        arma.fire();
-        arma.update(0.1f);
-        assertFalse(arma.canFire());
+        weapon.fire();
+        weapon.update(0.1f);
+        assertFalse(weapon.canFire());
 
-        arma.update(0.2f);
-        assertTrue(arma.canFire());
+        weapon.update(0.2f);
+        assertTrue(weapon.canFire());
     }
 
     @Test
-    void sinBalasNoSePuedeDisparar() {
-        Weapon arma = arma();
+    void cannotFireWithoutRounds() {
+        Weapon weapon = weapon();
 
-        arma.fire();
-        arma.update(1f);
-        arma.fire();
-        arma.update(1f);
-        arma.fire();
+        weapon.fire();
+        weapon.update(1f);
+        weapon.fire();
+        weapon.update(1f);
+        weapon.fire();
 
-        assertEquals(0, arma.ammo());
-        assertFalse(arma.canFire());
+        assertEquals(0, weapon.ammo());
+        assertFalse(weapon.canFire());
     }
 
     @Test
-    void laRecargaLlenaElCargadorTrasElTiempo() {
-        Weapon arma = arma();
-        arma.fire();
+    void reloadFillsMagazineAfterTime() {
+        Weapon weapon = weapon();
+        weapon.fire();
 
-        assertTrue(arma.startReload());
-        assertTrue(arma.reloading());
-        assertFalse(arma.canFire());
+        assertTrue(weapon.startReload());
+        assertTrue(weapon.reloading());
+        assertFalse(weapon.canFire());
 
-        arma.update(0.5f);
-        assertTrue(arma.reloading());
+        weapon.update(0.5f);
+        assertTrue(weapon.reloading());
 
-        arma.update(0.6f);
-        assertFalse(arma.reloading());
-        assertEquals(3, arma.ammo());
-        assertEquals(14, arma.reserve());
+        weapon.update(0.6f);
+        assertFalse(weapon.reloading());
+        assertEquals(3, weapon.ammo());
+        assertEquals(14, weapon.reserve());
     }
 
     @Test
-    void laRecargaConsumeReserva() {
-        Weapon arma = new Weapon(25f, 0.2f, 40f, 3, 1f, 5);
-        arma.fire();
-        arma.fire();
-        arma.update(1f);
-        arma.update(1f);
+    void reloadConsumesReserve() {
+        Weapon weapon = new Weapon(25f, 0.2f, 40f, 3, 1f, 5);
+        weapon.fire();
+        weapon.fire();
+        weapon.update(1f);
+        weapon.update(1f);
 
-        assertTrue(arma.startReload());
-        arma.update(1.1f);
+        assertTrue(weapon.startReload());
+        weapon.update(1.1f);
 
-        assertEquals(3, arma.ammo());
-        assertEquals(3, arma.reserve());
+        assertEquals(3, weapon.ammo());
+        assertEquals(3, weapon.reserve());
     }
 
     @Test
-    void sinReservaNoSePuedeRecargar() {
-        Weapon arma = new Weapon(25f, 0.2f, 40f, 2, 1f, 0);
-        arma.fire();
+    void cannotReloadWithoutReserve() {
+        Weapon weapon = new Weapon(25f, 0.2f, 40f, 2, 1f, 0);
+        weapon.fire();
 
-        assertFalse(arma.startReload());
+        assertFalse(weapon.startReload());
     }
 
     @Test
-    void laCajaDeMunicionAumentaLaReserva() {
-        Weapon arma = new Weapon(25f, 0.2f, 40f, 3, 1f, 5);
-        arma.fire();
-        arma.update(1f);
+    void ammoBoxIncreasesReserve() {
+        Weapon weapon = new Weapon(25f, 0.2f, 40f, 3, 1f, 5);
+        weapon.fire();
+        weapon.update(1f);
 
-        assertTrue(arma.addReserve(4));
-        assertEquals(9, arma.reserve());
+        assertTrue(weapon.addReserve(4));
+        assertEquals(9, weapon.reserve());
     }
 
     @Test
-    void noSeRecargaConElCargadorLleno() {
-        Weapon arma = arma();
+    void doesNotReloadWithFullMagazine() {
+        Weapon weapon = weapon();
 
-        assertFalse(arma.startReload());
-        assertFalse(arma.reloading());
+        assertFalse(weapon.startReload());
+        assertFalse(weapon.reloading());
     }
 
     @Test
-    void dispararActivaLaAnimacionDeDisparo() {
-        Weapon arma = arma();
+    void firingStartsFireAnimation() {
+        Weapon weapon = weapon();
 
-        arma.fire();
-        assertTrue(arma.firing());
+        weapon.fire();
+        assertTrue(weapon.firing());
 
-        arma.update(0.5f);
-        assertFalse(arma.firing());
+        weapon.update(0.5f);
+        assertFalse(weapon.firing());
     }
 
     @Test
-    void reiniciarDejaElArmaLista() {
-        Weapon arma = arma();
-        arma.fire();
-        arma.startReload();
+    void resetLeavesWeaponReady() {
+        Weapon weapon = weapon();
+        weapon.fire();
+        weapon.startReload();
 
-        arma.reset();
+        weapon.reset();
 
-        assertEquals(3, arma.ammo());
-        assertFalse(arma.reloading());
-        assertTrue(arma.canFire());
+        assertEquals(3, weapon.ammo());
+        assertFalse(weapon.reloading());
+        assertTrue(weapon.canFire());
+    }
+
+    @Test
+    void resetRestoresInitialReserve() {
+        Weapon weapon = new Weapon(25f, 0.2f, 40f, 3, 1f, 7);
+
+        weapon.fire();
+        weapon.update(1f);
+        weapon.addReserve(5);
+        assertEquals(12, weapon.reserve());
+
+        weapon.reset();
+
+        assertEquals(3, weapon.ammo());
+        assertEquals(7, weapon.reserve());
     }
 }
