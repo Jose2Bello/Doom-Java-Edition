@@ -2,7 +2,8 @@ package doom.systems;
 
 import doom.app.GameSession;
 import doom.app.GameState;
-import doom.audio.Audio;
+import doom.audio.Sound;
+import doom.audio.SoundPlayer;
 import doom.model.CollisionLayers;
 import doom.model.Enemy;
 import doom.model.LootDropper;
@@ -43,7 +44,7 @@ public final class WeaponSystem implements FreeStep {
     private GameSession session;
     private Player player;
     private Weapon weapon;
-    private Audio audio;
+    private SoundPlayer sounds;
     private int lastRunId = -1;
 
     /**
@@ -63,7 +64,7 @@ public final class WeaponSystem implements FreeStep {
         session = services.require(GameSession.class, "weapon");
         player = services.require(Player.class, "weapon");
         weapon = services.require(Weapon.class, "weapon");
-        audio = services.find(Audio.class).orElse(null);
+        sounds = services.require(SoundPlayer.class, "weapon");
     }
 
     @Override
@@ -79,24 +80,18 @@ public final class WeaponSystem implements FreeStep {
         }
 
         if (input.wasPressed("reload") && weapon.startReload()) {
-            play(Audio.Sound.RELOAD);
+            sounds.play(Sound.RELOAD);
         }
 
         if (!weapon.canFire() || !input.wasPressed("shoot")) {
             return;
         }
         weapon.fire();
-        play(Audio.Sound.BLAST);
+        sounds.play(Sound.BLAST);
         fire();
 
         if (weapon.ammo() == 0 && weapon.startReload()) {
-            play(Audio.Sound.RELOAD);
-        }
-    }
-
-    private void play(Audio.Sound sound) {
-        if (audio != null) {
-            audio.play(sound);
+            sounds.play(Sound.RELOAD);
         }
     }
 
@@ -143,10 +138,10 @@ public final class WeaponSystem implements FreeStep {
             session.addScore(targetEnemy.scoreValue());
             session.hitMarker(0.3f);
             world.destroy(target);
-            play(Audio.Sound.DEATH);
+            sounds.play(Sound.DEATH);
             lootDropper.drop(world, position, player);
         } else {
-            play(Audio.Sound.HIT);
+            sounds.play(Sound.HIT);
         }
     }
 }

@@ -2,7 +2,8 @@ package doom.systems;
 
 import doom.app.GameSession;
 import doom.app.GameState;
-import doom.audio.Audio;
+import doom.audio.Sound;
+import doom.audio.SoundPlayer;
 import doom.model.Pickup;
 import doom.model.Player;
 import doom.model.Weapon;
@@ -31,7 +32,7 @@ public final class PickupSystem implements EntitySystem {
     private Player player;
     private Weapon weapon;
     private GameSession session;
-    private Audio audio;
+    private SoundPlayer sounds;
     private float elapsed;
 
     @Override
@@ -39,7 +40,7 @@ public final class PickupSystem implements EntitySystem {
         player = services.require(Player.class, "pickups");
         weapon = services.require(Weapon.class, "pickups");
         session = services.require(GameSession.class, "pickups");
-        audio = services.find(Audio.class).orElse(null);
+        sounds = services.require(SoundPlayer.class, "pickups");
     }
 
     @Override
@@ -76,9 +77,7 @@ public final class PickupSystem implements EntitySystem {
 
             if (used) {
                 world.destroy(entity);
-                if (audio != null) {
-                    audio.play(Audio.Sound.PICKUP);
-                }
+                sounds.play(Sound.PICKUP);
             }
         }
     }

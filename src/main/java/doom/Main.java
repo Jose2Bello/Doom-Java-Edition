@@ -3,6 +3,7 @@ package doom;
 import doom.app.Game;
 import doom.app.GameSession;
 import doom.audio.Audio;
+import doom.audio.SoundPlayer;
 import doom.input.GameControls;
 import doom.model.Level;
 import doom.model.Player;
@@ -86,7 +87,7 @@ public final class Main {
         engine.services().register(GameSession.class, session);
         engine.services().register(ScoreRepository.class, scoreRepository);
         engine.services().register(HighScoreTable.class, highScores);
-        engine.services().register(Audio.class, new Audio());
+        engine.services().register(SoundPlayer.class, new Audio());
 
         InputMap input = GameControls.inputMap();
 
