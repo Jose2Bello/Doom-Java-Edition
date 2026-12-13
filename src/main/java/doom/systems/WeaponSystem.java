@@ -50,6 +50,7 @@ public final class WeaponSystem implements FreeStep {
         collision = services.require(CollisionWorld.class, "weapon");
         session = services.require(GameSession.class, "weapon");
         player = services.require(Player.class, "weapon");
+        services.register(Weapon.class, weapon);
     }
 
     @Override
@@ -60,12 +61,23 @@ public final class WeaponSystem implements FreeStep {
         }
         weapon.update((float) frame.frameDeltaSeconds());
 
-        if (session.state() != GameState.PLAYING || !player.alive()
-                || !weapon.ready() || !input.wasPressed("shoot")) {
+        if (session.state() != GameState.PLAYING || !player.alive()) {
+            return;
+        }
+
+        if (input.wasPressed("reload")) {
+            weapon.startReload();
+        }
+
+        if (!weapon.canFire() || !input.wasPressed("shoot")) {
             return;
         }
         weapon.fire();
         fire();
+
+        if (weapon.ammo() == 0) {
+            weapon.startReload();
+        }
     }
 
     private void fire() {

@@ -4,6 +4,7 @@ import doom.app.GameSession;
 import doom.app.GameState;
 import doom.model.Enemy;
 import doom.model.Player;
+import doom.model.Weapon;
 import doom.score.HighScoreTable;
 import mandarina.core.EngineModule;
 import mandarina.core.EngineServices;
@@ -37,6 +38,7 @@ public final class Hud implements FreeStep {
     private UiLayout layout;
     private GameSession session;
     private Player player;
+    private Weapon weapon;
     private World world;
     private HighScoreTable highScores;
     private Window window;
@@ -47,6 +49,7 @@ public final class Hud implements FreeStep {
         layout = services.require(UiLayout.class, "hud");
         session = services.require(GameSession.class, "hud");
         player = services.require(Player.class, "hud");
+        weapon = services.require(Weapon.class, "hud");
         world = services.require(World.class, "hud");
         highScores = services.require(HighScoreTable.class, "hud");
         window = services.require(Window.class, "hud");
@@ -67,6 +70,7 @@ public final class Hud implements FreeStep {
         UiRect title = layout.rect("hud.title");
         UiRect health = layout.rect("hud.health");
         UiRect healthText = layout.rect("hud.healthText");
+        UiRect ammo = layout.rect("hud.ammo");
         UiRect score = layout.rect("hud.score");
         UiRect wave = layout.rect("hud.wave");
         UiRect best = layout.rect("hud.best");
@@ -77,6 +81,13 @@ public final class Hud implements FreeStep {
         Vec4 healthColor = player.health() < 30f ? DANGER : TEXT;
         ui.text(String.format(Locale.ROOT, "VIDA %03d", (int) player.health()),
                 healthText.x(), healthText.y(), 1.4f, healthColor);
+
+        String municion = weapon.reloading()
+                ? "RECARGANDO " + Math.round(weapon.reloadProgress() * 100) + "%"
+                : "MUNICION " + weapon.ammo() + " / " + weapon.capacity();
+        Vec4 ammoColor = !weapon.reloading() && weapon.ammo() == 0 ? DANGER : TEXT;
+        ui.text(municion, ammo.x(), ammo.y(), 1.4f, ammoColor);
+
         ui.text(String.format(Locale.ROOT, "SCORE %06d", session.score()),
                 score.x(), score.y(), 1.6f, TEXT);
         ui.text(String.format(Locale.ROOT, "OLEADA %02d   ENEMIGOS %02d",

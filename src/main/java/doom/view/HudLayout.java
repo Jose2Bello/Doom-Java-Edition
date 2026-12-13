@@ -27,11 +27,12 @@ public final class HudLayout implements FreeStep {
     @Override
     public void onFrame(FrameContext frame) {
         layout.clear();
-        layout.panel("hud", Anchor.BOTTOM_LEFT, 340, 160, UiInsets.all(12), 16, -16)
+        layout.panel("hud", Anchor.BOTTOM_LEFT, 340, 180, UiInsets.all(12), 16, -16)
                 .column("hud.column", 4)
                 .slot("hud.title", 22)
                 .slot("hud.health", 16)
                 .slot("hud.healthText", 16)
+                .slot("hud.ammo", 18)
                 .slot("hud.score", 18)
                 .slot("hud.wave", 18)
                 .slot("hud.best", 18);

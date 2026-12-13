@@ -22,6 +22,7 @@ public final class GameControls {
                 .bind("quit", Key.Q)
                 .bind("shoot", Key.LEFT_CONTROL)
                 .bindMouse("shoot", MouseButton.LEFT)
+                .bind("reload", Key.R)
                 .build();
     }
 }

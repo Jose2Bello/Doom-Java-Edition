@@ -46,6 +46,7 @@ El ZIP queda en `build/distributions/` y arranca con el script `bin/doom-java-ed
 | Mover | `WASD` o flechas |
 | Mirar | Ratón |
 | Disparar | Clic izquierdo o `Ctrl` |
+| Recargar | `R` |
 | Saltar | `Espacio` |
 | Pausa | `Esc` |
 | Navegar menús | Ratón o `Tab` |
