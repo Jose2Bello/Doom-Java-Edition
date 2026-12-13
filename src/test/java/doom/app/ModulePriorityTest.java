@@ -1,5 +1,7 @@
 package doom.app;
 
+import doom.view.ArcadeViewportModule;
+import doom.view.CrtOverlay;
 import doom.view.Hud;
 import doom.view.HudLayout;
 import doom.view.Menu;
@@ -17,12 +19,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Bloquea el orden de los módulos del bucle para evitar que el layout se
- * construya después de los módulos que lo leen (crash al cambiar a GAME_OVER).
+ * Comprueba el orden de ejecución de los módulos del bucle: entrada y estado,
+ * layouts, UI, HUD/menús y render.
  */
 class ModulePriorityTest {
 
     private static final List<Class<?>> ORDER = List.of(
+            ArcadeViewportModule.class,
             Game.class,
             HudLayout.class,
             MenuLayout.class,
@@ -31,6 +34,7 @@ class ModulePriorityTest {
             ShotgunView.class,
             Hud.class,
             Menu.class,
+            CrtOverlay.class,
             Renderer3D.class
     );
 

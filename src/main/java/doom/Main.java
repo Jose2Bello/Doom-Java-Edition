@@ -18,6 +18,8 @@ import doom.systems.PlayerSystem;
 import doom.systems.ProjectileSystem;
 import doom.systems.WaveSystem;
 import doom.systems.WeaponSystem;
+import doom.view.ArcadeViewportModule;
+import doom.view.CrtOverlay;
 import doom.view.Hud;
 import doom.view.HudLayout;
 import doom.view.Menu;
@@ -56,9 +58,23 @@ public final class Main {
     private Main() {
     }
 
+    /**
+     * Permite forzar la plataforma de ventana con {@code -Ddoom.platform=x11},
+     * {@code wayland} o {@code native}. Sin propiedad, GLFW elige la plataforma.
+     */
+    private static void configurePlatform() {
+        String requested = System.getProperty("doom.platform", "").trim();
+        if (!requested.isEmpty()) {
+            System.setProperty("mandarina.platform", requested);
+        }
+    }
+
     public static void main(String[] args) {
+        configurePlatform();
+
         EngineConfig.Builder configBuilder = EngineConfig.builder()
-                .window(1280, 720)
+                .window(1024, 768)
+                .metrics(false)
                 .vsync(true);
 
         long frameLimit = Long.getLong("doom.frames", -1L);
@@ -79,7 +95,8 @@ public final class Main {
 
         engine.services().register(Camera.class, new Camera(
                 new Vec3(spawn.x(), spawn.y() + 0.7f, spawn.z()),
-                new Vec3(spawn.x(), spawn.y() + 0.7f, spawn.z() + 1f)));
+                new Vec3(spawn.x(), spawn.y() + 0.7f, spawn.z() + 1f),
+                Vec3.UP, (float) Math.toRadians(74.0), 0.1f, 300f));
         engine.services().register(UiLayout.class, new UiLayout());
         engine.services().register(Level.class, level);
         engine.services().register(Player.class, player);
@@ -90,10 +107,12 @@ public final class Main {
         engine.services().register(SoundPlayer.class, new Audio());
 
         InputMap input = GameControls.inputMap();
+        Assets assets = new Assets();
 
         engine.install(new WindowModule(
                 config.windowWidth(), config.windowHeight(), config.vsync(),
                 "Doom Java Edition"));
+        engine.install(new ArcadeViewportModule());
         engine.install(new InputModule(input));
         engine.install(new CollisionModule());
         engine.install(new InterpolationSystem());
@@ -102,7 +121,8 @@ public final class Main {
         engine.install(new PlayerSystem());
         engine.install(new PlayerLookSystem());
         engine.install(new WeaponSystem(Textures.healthPack(), Textures.ammoBox()));
-        engine.install(new ShotgunView(new Assets().texture("weapons/shotgun/spritesheet.png")));
+        engine.install(new ShotgunView(
+                () -> assets.texture("weapons/shotgun/spritesheet.png")));
         engine.install(new EnemySystem(Textures.projectile()));
         engine.install(new ProjectileSystem());
         engine.install(new PickupSystem());
@@ -117,7 +137,8 @@ public final class Main {
         engine.install(new Game());
         engine.install(new Hud());
         engine.install(new Menu());
-        engine.install(new Renderer3D());
+        engine.install(new CrtOverlay());
+        engine.install(new Renderer3D(false));
 
         EngineLog.info("doom", "puntuaciones en " + scoreRepository.file());
         engine.run();

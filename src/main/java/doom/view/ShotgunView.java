@@ -15,47 +15,63 @@ import mandarina.render.UiLayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 /**
  * Dibuja la escopeta en primera persona.
  *
  * <p>La hoja de sprites tiene diez fotogramas de 128x144 en una fila. El
- * fotograma se elige según el estado del arma: reposo, disparo o recarga.</p>
+ * fotograma se elige según el estado del arma: reposo, disparo o recarga. La
+ * escopeta se ancla justo encima de la barra de estado y escala con el frame
+ * 4:3.</p>
  */
 @EngineModule(id = "shotgun-view", priority = 988, autoInstall = false)
 public final class ShotgunView implements FreeStep {
 
     private static final int FRAME_WIDTH = 128;
     private static final int FRAME_HEIGHT = 144;
-    private static final float SCALE = 4f;
+    private static final float BASE_SCALE = 2.2f;
 
     private static final int[] FIRE_SEQUENCE = {1, 2, 3, 4, 5, 6, 0};
     private static final int[] RELOAD_SEQUENCE = {7, 8, 9, 4, 5, 6, 0};
 
-    private final List<TextureData> frames;
+    private final List<TextureData> frames = new ArrayList<>();
+    private final Supplier<TextureData> sheet;
     private final Vec4 tint = new Vec4(1f, 1f, 1f, 1f);
 
     private Ui ui;
     private Weapon weapon;
     private GameSession session;
+    private ArcadeViewport viewport;
 
     /**
-     * @param sheet hoja de sprites de la escopeta
+     * Carga la hoja de sprites en {@link #onStart}, después de que exista la
+     * ventana. Así la inicialización de ImageIO/AWT queda separada de la
+     * creación de la ventana.
+     *
+     * @param sheet suministrador de la hoja de sprites
      */
-    public ShotgunView(TextureData sheet) {
-        this.frames = split(sheet);
+    public ShotgunView(Supplier<TextureData> sheet) {
+        this.sheet = Objects.requireNonNull(sheet, "sheet");
     }
 
     @Override
     public void onStart(EngineServices services) {
+        frames.addAll(split(sheet.get()));
         ui = services.require(Ui.class, "shotgun-view");
         weapon = services.require(Weapon.class, "shotgun-view");
         session = services.require(GameSession.class, "shotgun-view");
+        viewport = services.require(ArcadeViewport.class, "shotgun-view");
     }
 
     @Override
     public void onFrame(FrameContext frame) {
-        if (session.state() != GameState.PLAYING) {
+        GameState state = session.state();
+        if (state != GameState.PLAYING && state != GameState.PAUSED) {
+            return;
+        }
+        if (!viewport.ready() || frames.isEmpty()) {
             return;
         }
 
@@ -68,9 +84,11 @@ public final class ShotgunView implements FreeStep {
             current = frames.get(0);
         }
 
+        float scale = BASE_SCALE * viewport.scale();
+        float bottomOffset = -(viewport.frameY() + viewport.hudHeight());
         ui.layer(UiLayer.HUD);
-        ui.image(current, Anchor.BOTTOM_CENTER, 0f, 0f,
-                FRAME_WIDTH * SCALE, FRAME_HEIGHT * SCALE, tint);
+        ui.image(current, Anchor.BOTTOM_CENTER, 0f, bottomOffset,
+                FRAME_WIDTH * scale, FRAME_HEIGHT * scale, tint);
         ui.layer(UiLayer.DEFAULT);
     }
 

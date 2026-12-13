@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Locale;
 
 import static doom.view.GameTheme.ACCENT;
+import static doom.view.GameTheme.BLACK;
+import static doom.view.GameTheme.GOLD;
 import static doom.view.GameTheme.MUTED;
 import static doom.view.GameTheme.TEXT;
 
@@ -47,9 +49,8 @@ public final class Menu implements FreeStep {
             UiId.of("menu.init0"), UiId.of("menu.init1"), UiId.of("menu.init2")
     };
 
-    private static final Vec4 SHADE = new Vec4(0f, 0f, 0f, 0.58f);
-
-    private final UiStyle style = UiStyle.defaults();
+    private static final Vec4 SHADE = new Vec4(0f, 0f, 0f, 0.66f);
+    private static final Vec4 GOLD_LINE = new Vec4(GOLD.x(), GOLD.y(), GOLD.z(), 0.55f);
 
     private Ui ui;
     private UiLayout layout;
@@ -58,6 +59,8 @@ public final class Menu implements FreeStep {
     private HighScoreTable highScores;
     private Input input;
     private Window window;
+    private ArcadeViewport viewport;
+    private UiStyle style = UiStyle.defaults();
     private GameState lastState;
     private GameState warnedState;
 
@@ -70,6 +73,7 @@ public final class Menu implements FreeStep {
         highScores = services.require(HighScoreTable.class, "menu");
         input = services.require(Input.class, "menu");
         window = services.require(Window.class, "menu");
+        viewport = services.require(ArcadeViewport.class, "menu");
     }
 
     @Override
@@ -91,6 +95,7 @@ public final class Menu implements FreeStep {
             return;
         }
         warnedState = null;
+        style = GameTheme.uiStyle(scale());
 
         switch (session.state()) {
             case MENU -> drawMainMenu();
@@ -104,13 +109,20 @@ public final class Menu implements FreeStep {
         }
     }
 
+    private float scale() {
+        return viewport.ready() ? viewport.scale() : 1f;
+    }
+
     private void beginPanel() {
+        float s = scale();
         ui.layer(UiLayer.MENU);
         ui.modal(true);
-        ui.rect(new UiRect(0, 0, window.width(), window.height()), SHADE);
+        ui.rect(0, 0, window.width(), window.height(), SHADE);
         UiRect panel = layout.rect("menu");
         ui.panel(panel, style);
-        ui.rect(panel.x(), panel.y(), panel.width(), 4, ACCENT);
+        ui.rect(panel.x(), panel.y(), panel.width(), Math.max(2f, 4f * s), ACCENT);
+        ui.rect(panel.x(), panel.y() + Math.max(2f, 4f * s), panel.width(),
+                Math.max(1f, s), GOLD_LINE);
     }
 
     private void endPanel() {
@@ -119,16 +131,20 @@ public final class Menu implements FreeStep {
 
     private void drawMainMenu() {
         beginPanel();
-        ui.textCentered("DOOM JAVA EDITION", layout.rect("menu.title"), 2.4f, ACCENT);
-        ui.textCentered(String.format(Locale.ROOT, "RECORD %06d", highScores.bestScore()),
-                layout.rect("menu.best"), 1.6f, MUTED);
+        title("DOOM JAVA EDITION", "menu.title", 2.8f, ACCENT);
+        textCentered("RECORD " + String.format(Locale.ROOT, "%06d",
+                highScores.bestScore()), "menu.best", 1.5f, MUTED);
 
         boolean start = ui.button(START, layout.rect("menu.start"), "JUGAR", style, true);
+        marker(START, layout.rect("menu.start"));
         boolean scores = ui.button(SCORES, layout.rect("menu.scores"),
                 "PUNTUACIONES", style, true);
+        marker(SCORES, layout.rect("menu.scores"));
         boolean controls = ui.button(CONTROLS, layout.rect("menu.controls"),
                 "CONTROLES", style, true);
+        marker(CONTROLS, layout.rect("menu.controls"));
         boolean exit = ui.button(EXIT, layout.rect("menu.exit"), "SALIR", style, true);
+        marker(EXIT, layout.rect("menu.exit"));
 
         if (start) {
             game.startNewRun();
@@ -144,14 +160,17 @@ public final class Menu implements FreeStep {
 
     private void drawPause() {
         beginPanel();
-        ui.textCentered("PAUSA", layout.rect("menu.title"), 2.8f, ACCENT);
+        title("PAUSA", "menu.title", 3.0f, ACCENT);
 
         boolean resume = ui.button(CONTINUE, layout.rect("menu.continue"),
                 "CONTINUAR", style, true);
+        marker(CONTINUE, layout.rect("menu.continue"));
         boolean restart = ui.button(RESTART, layout.rect("menu.restart"),
                 "REINICIAR", style, true);
+        marker(RESTART, layout.rect("menu.restart"));
         boolean menu = ui.button(MAIN_MENU, layout.rect("menu.menu"),
                 "MENU", style, true);
+        marker(MAIN_MENU, layout.rect("menu.menu"));
 
         if (resume) {
             game.resume();
@@ -182,21 +201,23 @@ public final class Menu implements FreeStep {
         }
 
         beginPanel();
-        ui.textCentered("GAME OVER", layout.rect("menu.title"), 2.8f, ACCENT);
-        ui.textCentered(String.format(Locale.ROOT, "PUNTOS %06d", session.score()),
-                layout.rect("menu.score"), 2f, TEXT);
-        ui.textCentered(String.format(Locale.ROOT, "OLEADA %02d   BAJAS %02d",
-                        session.wave(), session.kills()),
-                layout.rect("menu.wave"), 1.6f, MUTED);
+        title("GAME OVER", "menu.title", 3.0f, ACCENT);
+        textCentered(String.format(Locale.ROOT, "PUNTOS %06d", session.score()),
+                "menu.score", 2.1f, TEXT);
+        textCentered(String.format(Locale.ROOT, "OLEADA %02d   BAJAS %02d",
+                session.wave(), session.kills()), "menu.wave", 1.6f, MUTED);
         drawInitials();
-        ui.textCentered("FLECHAS CAMBIAN INICIALES - ENTER GUARDA",
-                layout.rect("menu.hint"), 1.3f, MUTED);
+        textCentered("FLECHAS CAMBIAN INICIALES - ENTER GUARDA",
+                "menu.hint", 1.2f, MUTED);
 
         boolean save = ui.button(SAVE, layout.rect("menu.save"), "GUARDAR", style, true);
+        marker(SAVE, layout.rect("menu.save"));
         boolean retry = ui.button(RETRY, layout.rect("menu.retry"),
                 "REINTENTAR", style, true);
+        marker(RETRY, layout.rect("menu.retry"));
         boolean menu = ui.button(MAIN_MENU, layout.rect("menu.menu"),
                 "MENU", style, true);
+        marker(MAIN_MENU, layout.rect("menu.menu"));
 
         if (save || saveKey) {
             game.saveScore();
@@ -209,10 +230,11 @@ public final class Menu implements FreeStep {
     }
 
     private void drawInitials() {
+        float s = scale();
         UiRect area = layout.rect("menu.initials");
-        float boxWidth = 60f;
-        float boxHeight = 70f;
-        float gap = 12f;
+        float boxWidth = 64f * s;
+        float boxHeight = 76f * s;
+        float gap = 12f * s;
         float total = boxWidth * 3 + gap * 2;
         float x = area.x() + (area.width() - total) * 0.5f;
         float y = area.y() + (area.height() - boxHeight) * 0.5f;
@@ -221,9 +243,9 @@ public final class Menu implements FreeStep {
             UiRect box = new UiRect(x + i * (boxWidth + gap), y, boxWidth, boxHeight);
             boolean selected = i == session.initialSlot();
             ui.rect(box, selected ? style.backgroundPressed() : style.background());
-            ui.border(box, selected ? ACCENT : style.border(), 2);
-            ui.textCentered(String.valueOf(session.initials().charAt(i)), box, 3.4f,
-                    selected ? ACCENT : TEXT);
+            ui.border(box, selected ? ACCENT : style.border(), Math.max(1f, 2f * s));
+            ui.textCentered(String.valueOf(session.initials().charAt(i)), box,
+                    Math.max(2f, 3.6f * s), selected ? ACCENT : TEXT);
             UiInteraction hit = ui.interact(INITIAL_IDS[i], box);
             if (hit.clicked()) {
                 session.initialSlot(i);
@@ -233,9 +255,10 @@ public final class Menu implements FreeStep {
 
     private void drawScores() {
         beginPanel();
-        ui.textCentered("PUNTUACIONES", layout.rect("menu.title"), 2.4f, ACCENT);
+        title("PUNTUACIONES", "menu.title", 2.6f, ACCENT);
 
         List<ScoreEntry> entries = highScores.entries();
+        float s = scale();
         for (int i = 0; i < 10; i++) {
             UiRect row = layout.rect("menu.score" + i);
             if (i < entries.size()) {
@@ -243,15 +266,19 @@ public final class Menu implements FreeStep {
                 String line = String.format(Locale.ROOT, "%02d  %s  %06d  OLEADA %02d  %s",
                         i + 1, entry.initials(), entry.score(), entry.wave(),
                         entry.formattedDate());
-                ui.text(line, row.x(), row.y() + 6, 1.4f, i == 0 ? ACCENT : TEXT);
+                ui.text(line, row.x(), row.y() + 6f * s,
+                        Math.max(1f, 1.35f * s), i == 0 ? ACCENT : TEXT);
             } else if (i == 0) {
-                ui.textCentered("SIN PUNTUACIONES", row, 1.6f, MUTED);
+                ui.textCentered("SIN PUNTUACIONES", row,
+                        Math.max(1f, 1.6f * s), MUTED);
             }
         }
 
         boolean retry = ui.button(RETRY, layout.rect("menu.retry"),
                 "REINTENTAR", style, true);
+        marker(RETRY, layout.rect("menu.retry"));
         boolean back = ui.button(BACK, layout.rect("menu.back"), "VOLVER", style, true);
+        marker(BACK, layout.rect("menu.back"));
 
         if (retry) {
             game.restartRun();
@@ -263,7 +290,7 @@ public final class Menu implements FreeStep {
 
     private void drawControls() {
         beginPanel();
-        ui.textCentered("CONTROLES", layout.rect("menu.title"), 2.4f, ACCENT);
+        title("CONTROLES", "menu.title", 2.6f, ACCENT);
 
         String[] lines = {
                 "WASD O FLECHAS - MOVER",
@@ -275,14 +302,41 @@ public final class Menu implements FreeStep {
                 "FLECHAS - INICIALES EN GAME OVER",
                 "SOBREVIVE A LAS OLEADAS Y HAZ PUNTOS"
         };
+        float s = scale();
         for (int i = 0; i < lines.length; i++) {
             UiRect line = layout.rect("menu.line" + i);
-            ui.text(lines[i], line.x(), line.y() + 6, 1.5f, TEXT);
+            ui.text(lines[i], line.x(), line.y() + 5f * s,
+                    Math.max(1f, 1.4f * s), TEXT);
         }
 
         if (ui.button(BACK, layout.rect("menu.back"), "VOLVER", style, true)) {
             game.returnToMenu();
         }
+        marker(BACK, layout.rect("menu.back"));
         endPanel();
+    }
+
+    private void title(String text, String id, float baseScale, Vec4 color) {
+        UiRect rect = layout.rect(id);
+        textCenteredShadow(text, rect, baseScale * scale(), color);
+    }
+
+    private void textCentered(String text, String id, float baseScale, Vec4 color) {
+        ui.textCentered(text, layout.rect(id), Math.max(1f, baseScale * scale()), color);
+    }
+
+    private void textCenteredShadow(String text, UiRect rect, float size, Vec4 color) {
+        float shadow = Math.max(1f, size * 0.35f);
+        ui.textCentered(text, rect.translate(shadow, shadow), size, BLACK);
+        ui.textCentered(text, rect, size, color);
+    }
+
+    private void marker(UiId id, UiRect rect) {
+        if (!ui.isFocused(id) && !ui.isHovered(id)) {
+            return;
+        }
+        float s = scale();
+        float size = Math.max(4f, 8f * s);
+        ui.rect(rect.x() + 12f * s, rect.centerY() - size * 0.5f, size, size, ACCENT);
     }
 }

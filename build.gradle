@@ -7,8 +7,7 @@ version = '1.0.0'
 description = 'Juego arcade en primera persona con oleadas, puntuaciones y menús'
 
 repositories {
-    // Artefactos de Mandarina versionados con el juego para que el repo
-    // compile solo, sin depender de tener el motor en una carpeta hermana.
+    // Repositorio local con los artefactos de Mandarina.
     maven { url = uri("$rootDir/maven") }
     mavenCentral()
 }
@@ -21,7 +20,7 @@ java {
 
 dependencies {
     implementation 'mandarina:engine:0.1.1'
-    implementation 'mandarina:render:0.1.1'
+    implementation 'mandarina:render:0.1.2'
     implementation 'mandarina:collision:0.1.1'
 
     annotationProcessor 'mandarina:processor:0.1.1'
