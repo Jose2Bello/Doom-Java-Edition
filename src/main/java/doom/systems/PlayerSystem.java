@@ -69,7 +69,9 @@ public final class PlayerSystem implements FixedStep {
         float right = input.axis("left", "right");
 
         Vec3 heading = new Vec3((float) Math.sin(player.yaw()), 0f, (float) Math.cos(player.yaw()));
-        Vec3 side = new Vec3((float) Math.cos(player.yaw()), 0f, (float) -Math.sin(player.yaw()));
+        // La derecha de pantalla es -X cuando se mira hacia +Z; sin este signo
+        // las teclas de desplazamiento lateral quedan invertidas.
+        Vec3 side = new Vec3((float) -Math.cos(player.yaw()), 0f, (float) Math.sin(player.yaw()));
         Vec3 wish = heading.scale(forward).add(side.scale(right));
         if (wish.lengthSquared() > 1f) {
             wish = wish.normalize();
