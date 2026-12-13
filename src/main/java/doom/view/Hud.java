@@ -22,15 +22,15 @@ import mandarina.render.Window;
 
 import java.util.Locale;
 
+import static doom.view.GameTheme.ACCENT;
+import static doom.view.GameTheme.DAMAGE;
+import static doom.view.GameTheme.DANGER;
+import static doom.view.GameTheme.MUTED;
+import static doom.view.GameTheme.TEXT;
+
 /** HUD de la partida: vida, puntuación, oleada, enemigos, mira y avisos. */
 @EngineModule(id = "hud", priority = 989, autoInstall = false)
 public final class Hud implements FreeStep {
-
-    private static final Vec4 ACCENT = new Vec4(1.0f, 0.72f, 0.30f, 1f);
-    private static final Vec4 TEXT = new Vec4(0.92f, 0.95f, 0.99f, 1f);
-    private static final Vec4 MUTED = new Vec4(0.62f, 0.68f, 0.78f, 1f);
-    private static final Vec4 DANGER = new Vec4(0.95f, 0.25f, 0.20f, 1f);
-    private static final Vec4 DAMAGE = new Vec4(0.8f, 0.04f, 0.04f, 1f);
 
     private final UiStyle style = UiStyle.defaults();
 

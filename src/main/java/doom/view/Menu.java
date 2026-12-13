@@ -25,6 +25,10 @@ import mandarina.render.Window;
 import java.util.List;
 import java.util.Locale;
 
+import static doom.view.GameTheme.ACCENT;
+import static doom.view.GameTheme.MUTED;
+import static doom.view.GameTheme.TEXT;
+
 /** Menús de inicio, pausa, game over, puntuaciones y controles. */
 @EngineModule(id = "menu", priority = 990, autoInstall = false)
 public final class Menu implements FreeStep {
@@ -43,9 +47,6 @@ public final class Menu implements FreeStep {
             UiId.of("menu.init0"), UiId.of("menu.init1"), UiId.of("menu.init2")
     };
 
-    private static final Vec4 ACCENT = new Vec4(1.0f, 0.72f, 0.30f, 1f);
-    private static final Vec4 TEXT = new Vec4(0.92f, 0.95f, 0.99f, 1f);
-    private static final Vec4 MUTED = new Vec4(0.62f, 0.68f, 0.78f, 1f);
     private static final Vec4 SHADE = new Vec4(0f, 0f, 0f, 0.58f);
 
     private final UiStyle style = UiStyle.defaults();

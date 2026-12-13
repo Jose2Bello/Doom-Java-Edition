@@ -128,13 +128,43 @@ src/main/java/doom/
   input/                 acciones del juego
 ```
 
-La organización sigue una separación por capas tipo MVC:
+## Arquitectura
 
-- **model**: datos y reglas de estado.
-- **systems**: lógica de simulación y combate.
-- **view**: HUD, menús y presentación.
-- **score**: persistencia.
-- **app**: estados y coordinación.
+El juego se organiza en capas con responsabilidades separadas:
+
+| Capa | Paquete | Responsabilidad |
+|---|---|---|
+| Modelo | `model/` | Datos y reglas de estado: jugador, enemigos, arma, nivel, oleadas y recogibles. |
+| Simulación | `systems/` | Sistemas ECS que actualizan el mundo: movimiento, combate, IA, proyectiles, recogida y oleadas. |
+| Vista | `view/` | HUD, menús, layout, texturas y presentación del arma. |
+| Control | `app/` e `input/` | Máquina de estados de la partida y acciones del jugador. |
+| Persistencia | `score/` | Tabla de puntuaciones en archivo binario. |
+| Audio | `audio/` | Efectos de sonido sintetizados. |
+
+La separación de responsabilidades equivale a la de MVC: el modelo concentra
+estado y reglas, la vista presenta y el control coordina la partida. La
+simulación se organiza en sistemas ECS: cada mecánica vive en su propio sistema
+y las entidades se componen con componentes.
+
+Flujo de un frame:
+
+```text
+Input → Game (estado) → Systems (simulación) → World (ECS) → View (HUD/render)
+                                             └→ Score (persistencia)
+```
+
+### Patrones de diseño
+
+| Patrón | Dónde | Función |
+|---|---|---|
+| Repository | `ScoreRepository` / `BinaryScoreRepository` | Contrato de persistencia y su implementación binaria. |
+| Cache | `HighScoreTable` | Mantiene la tabla en memoria y la recarga al guardar. |
+| Factory | `EnemyFactory`, `PickupFactory`, `Enemy.brute/shooter`, `WavePlan.forWave` | Construyen entidades y valores configurados. |
+| Value Object | `ScoreEntry`, `WavePlan`, `Pickup` | Datos inmutables con validación. |
+| State | `GameState` + `Game` | Estados de menú, partida, pausa y game over. |
+| Facade | `Game` | Coordina sesión, motor y puntuaciones. |
+| Composition Root | `Main` | Cablea servicios y módulos. |
+| Inyección de dependencias | `EngineServices` | Registro y resolución de servicios del motor. |
 
 ## Motor
 
