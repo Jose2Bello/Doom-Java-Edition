@@ -38,6 +38,45 @@ También se puede generar una distribución:
 
 El ZIP queda en `build/distributions/` y arranca con el script `bin/doom-java-edition`.
 
+## Empaquetar con Java incluido (jpackage)
+
+Se puede generar una aplicación autocontenida: el jugador no necesita instalar
+Java. Usa `jpackage`, incluido en el JDK 21.
+
+```bash
+./gradlew jpackageImage   # carpeta build/jpackage/Doom Java Edition
+./gradlew jpackageZip     # ZIP listo para repartir en build/distributions/
+```
+
+La carpeta contiene un lanzador nativo (`Doom Java Edition.exe` en Windows o
+`Doom Java Edition` en Linux/macOS) y su propio runtime de Java. En Windows basta
+con descomprimir el ZIP y ejecutar el `.exe`.
+
+> **Importante:** `jpackage` solo genera ejecutables para el sistema donde se
+> ejecuta. Para obtener un `.exe` de Windows hay que lanzar la tarea en Windows
+> (o usar el workflow de GitHub Actions incluido). Desde Linux se puede generar
+> el paquete de Linux, pero no un `.exe`.
+
+En Windows, la imagen `app-image` no necesita herramientas extra. Si se quiere
+un instalador `--type exe` o `msi`, hace falta instalar
+[WiX Toolset](https://wixtoolset.org/) y añadir la opción correspondiente.
+
+### Generar el `.exe` sin tener Windows
+
+El repositorio incluye `.github/workflows/windows-portable.yml`. Desde GitHub:
+
+1. Sube los cambios a `main`.
+2. Ve a **Actions → Windows portable build → Run workflow**.
+3. Descarga el artefacto `DoomJavaEdition-windows` y repártelo.
+
+También se ejecuta automáticamente al publicar un tag `v*`.
+
+### Alternativa rápida sin empaquetar
+
+La distribución normal (`distZip`) ya incluye los nativos de Linux y Windows.
+Quien la pruebe solo necesita un **JDK 21** instalado y ejecutar
+`bin\doom-java-edition.bat` en Windows.
+
 ## Cómo jugar
 
 | Acción | Tecla |
